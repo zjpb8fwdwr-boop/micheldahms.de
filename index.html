@@ -2,53 +2,179 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Michel Dahms</title>
-<meta name="description" content="Michel Dahms: Bewegtbild, Motion Design und kleine Apps.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Michel Dahms · Motion Design, Video, Apps</title>
+<meta name="description" content="Michel Dahms: Motion Design, Video und Postproduktion, 3D und kleine Apps.">
+<meta name="theme-color" content="#0b0e1c">
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="home.css">
 </head>
 <body>
 <div class="field" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
-<main>
-<section class="glass hero">
-  <span class="eyebrow">Bewegtbild · Motion · Apps</span>
-  <h1>Michel Dahms</h1>
-  <p class="lead">Ich bringe Dinge in Bewegung: als Video, als Animation und manchmal als App.</p>
+<main class="home">
+
+<section class="hero wrap">
+  <span class="glass badge">Motion Designer · Video · Apps</span>
+  <h1 class="name" aria-label="Michel Dahms"><span class="w" data-split>Michel</span> <span class="w accent-w" data-split>Dahms</span></h1>
+  <p class="line">Ich bringe <span class="swap" aria-live="polite"><span class="on">Bilder</span><span>Marken</span><span>Ideen</span><span>Kampagnen</span><span>Apps</span></span> in Bewegung.</p>
+  <div class="scrollhint" aria-hidden="true"></div>
 </section>
 
-<h2>Was ich mache</h2>
-<div class="tiles">
-  <div class="glass tile">
-    <div class="sym"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="13" height="12" rx="2.5"/><path d="M16 10.5l5-3v9l-5-3"/></svg></div>
-    <strong>Video</strong><span>Kampagnen, Reels und Filme, vom Konzept bis zum fertigen Schnitt.</span>
+<section aria-labelledby="skills">
+  <div class="head wrap reveal">
+    <div><h2 id="skills">Was ich mache</h2><div class="big">Alles, was sich bewegt.</div></div>
+    <div class="arrows"><button type="button" data-dir="-1" aria-label="Zurück"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><button type="button" data-dir="1" aria-label="Weiter"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div>
   </div>
-  <div class="glass tile">
-    <div class="sym"><svg viewBox="0 0 24 24"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/></svg></div>
-    <strong>Motion &amp; 3D</strong><span>Animation, Effekte und Grafik, die sich bewegt.</span>
+  <div class="rail" id="rail" tabindex="0" aria-label="Fähigkeiten, seitlich scrollen">
+    <article class="glass skill spot">
+      <div class="stage"><div class="c"><div class="tl">
+        <div><b style="flex:2;background:#3d5cff"></b><b style="flex:3;background:#6d83ff"></b><b style="flex:1.4;background:#3d5cff"></b></div>
+        <div><b style="flex:1;background:transparent"></b><b style="flex:2.5;background:#ef4135"></b><b style="flex:2;background:#ff7a70"></b></div>
+        <div><b style="flex:4;background:#f0b43c"></b><b style="flex:2;background:#ffd36b"></b></div>
+        <span class="ph"></span></div></div></div>
+      <div class="txt"><span class="num">01</span><strong>Schnitt &amp; Post</strong><span>Rhythmus finden, Geschichten schneiden, bis jeder Frame sitzt.</span></div>
+    </article>
+    <article class="glass skill spot">
+      <div class="stage"><div class="c ease"><svg viewBox="0 0 200 120">
+        <line class="h" x1="10" y1="110" x2="80" y2="110"/><line class="h" x1="190" y1="10" x2="120" y2="10"/>
+        <circle class="k" cx="80" cy="110" r="4"/><circle class="k" cx="120" cy="10" r="4"/>
+        <path id="ez" d="M10 110 C80 110 120 10 190 10"/>
+        <circle r="8"><animateMotion dur="2.4s" repeatCount="indefinite" keyPoints="0;1;1" keyTimes="0;0.75;1" calcMode="spline" keySplines="0.65 0 0.35 1;0 0 1 1"><mpath href="#ez"/></animateMotion></circle>
+      </svg></div></div>
+      <div class="txt"><span class="num">02</span><strong>Motion Design</strong><span>Typo, Grafik und Übergänge mit dem richtigen Timing.</span></div>
+    </article>
+    <article class="glass skill spot">
+      <div class="stage"><div class="c persp"><div class="cube"><i></i><i></i><i></i><i></i><i></i><i></i></div></div></div>
+      <div class="txt"><span class="num">03</span><strong>2D- &amp; 3D-Animation</strong><span>Von der Skizze bis zur gerenderten Produktwelt.</span></div>
+    </article>
+    <article class="glass skill spot">
+      <div class="stage"><div class="c persp"><div class="layers"><i></i><i></i><i></i></div></div></div>
+      <div class="txt"><span class="num">04</span><strong>VFX &amp; Compositing</strong><span>Ebenen, die man nicht sieht, aber spürt.</span></div>
+    </article>
+    <article class="glass skill spot">
+      <div class="stage"><div class="c"><div class="frame"><i></i><i></i><i></i><i></i><b>4K · 25p</b><em></em></div></div></div>
+      <div class="txt"><span class="num">05</span><strong>Produktion &amp; Regie</strong><span>Planen, drehen, Menschen vor der Kamera wohlfühlen lassen.</span></div>
+    </article>
+    <article class="glass skill spot">
+      <div class="stage"><div class="c"><div class="bars"><i style="animation-delay:-.2s"></i><i style="animation-delay:-.7s"></i><i style="animation-delay:-.4s"></i><i style="animation-delay:-.9s"></i><i style="animation-delay:-.1s"></i><i style="animation-delay:-.6s"></i><i style="animation-delay:-.3s"></i><i style="animation-delay:-.8s"></i><i style="animation-delay:-.5s"></i></div></div></div>
+      <div class="txt"><span class="num">06</span><strong>Kamera, Licht &amp; Ton</strong><span>Das Handwerk hinter einem Bild, das gut aussieht und gut klingt.</span></div>
+    </article>
+    <article class="glass skill spot">
+      <div class="stage"><div class="c reels"><div><i></i><i></i><i></i><i></i></div><div><i></i><i></i><i></i><i></i></div><div><i></i><i></i><i></i><i></i></div></div></div>
+      <div class="txt"><span class="num">07</span><strong>Kampagnen &amp; Social</strong><span>Reels und Formate, die im Feed hängen bleiben.</span></div>
+    </article>
+    <article class="glass skill spot">
+      <div class="stage"><div class="c"><div class="phone"><i></i><i></i><i></i><i></i></div></div></div>
+      <div class="txt"><span class="num">08</span><strong>Apps &amp; Web</strong><span>Kleine Apps und Seiten, gebaut mit dem Auge eines Animators.</span></div>
+    </article>
+    <article class="glass skill spot">
+      <div class="stage"><div class="c"><div class="orbit"><i></i><i></i><i></i><b></b></div></div></div>
+      <div class="txt"><span class="num">09</span><strong>Teams &amp; Projekte</strong><span>Leute mitnehmen, Abläufe bauen, Dinge fertig machen.</span></div>
+    </article>
   </div>
-  <div class="glass tile">
-    <div class="sym"><svg viewBox="0 0 24 24"><rect x="6" y="2.5" width="12" height="19" rx="3"/><path d="M10.5 18.5h3"/></svg></div>
-    <strong>Apps &amp; Web</strong><span>Kleine Apps und Seiten, die ich selbst gern benutze.</span>
+  <div class="progress" aria-hidden="true"><i id="bar"></i></div>
+</section>
+
+<section class="wrap" aria-labelledby="tools">
+  <div class="head reveal"><div><h2 id="tools">Werkzeuge</h2><div class="big">Womit ich arbeite.</div></div></div>
+</section>
+<div class="band reveal" aria-label="After Effects, Premiere Pro, DaVinci Resolve, Blender, Photoshop, Illustrator, InDesign, Affinity, Unity, Unreal Engine, Xcode, SwiftUI">
+  <div class="track" aria-hidden="true" data-dup>
+    <span class="glass chip">After Effects</span><span class="glass chip">Premiere Pro</span><span class="glass chip">DaVinci Resolve</span><span class="glass chip">Blender</span><span class="glass chip">Red Giant</span><span class="glass chip">Photoshop</span><span class="glass chip">Illustrator</span>
   </div>
-  <div class="glass tile">
-    <div class="sym"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><circle cx="17" cy="9.5" r="2.5"/><path d="M3.5 19c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5M15 14.2c2.6-.3 4.8 1.2 5.5 4"/></svg></div>
-    <strong>Teams &amp; Projekte</strong><span>Ideen planen, Leute mitnehmen, Dinge fertig machen.</span>
+  <div class="track rev" aria-hidden="true" data-dup>
+    <span class="glass chip">InDesign</span><span class="glass chip">Affinity</span><span class="glass chip">Unity</span><span class="glass chip">Unreal Engine</span><span class="glass chip">Xcode</span><span class="glass chip">SwiftUI</span><span class="glass chip">VS Code</span>
   </div>
 </div>
 
-<h2>Apps</h2>
-<a class="glass app" href="pasapas/">
-  <img src="pasapas/icon.png" alt="">
-  <div><strong>Pas à pas</strong><span>Französisch lernen, Schritt für Schritt, allein oder zu zweit. Für iPhone, iPad und Mac.</span></div>
-</a>
+<section class="wrap" aria-labelledby="apps">
+  <div class="head reveal"><div><h2 id="apps">Apps</h2><div class="big">Gebaut, weil ich sie selbst wollte.</div></div></div>
+  <article class="glass appcase spot reveal">
+    <div>
+      <div class="meta"><img src="pasapas/icon.png" alt=""><div><h3>Pas à pas</h3><span>iPhone · iPad · Mac</span></div></div>
+      <p>Französisch lernen, Schritt für Schritt, allein oder zu zweit. Ein Lernpfad bis A2, Gespräche aus dem Alltag, kleine Spiele in 3D und Smart-Module, die genau den Fehler erklären, den du gerade machst.</p>
+      <div class="links"><a class="glass pill" href="pasapas/">Mehr zur App</a><a class="glass pill" href="pasapas/datenschutz.html">Datenschutz</a></div>
+    </div>
+    <div class="phones" aria-hidden="true">
+      <img src="pasapas/shot-heute.jpg" alt="" loading="lazy"><img src="pasapas/shot-lernen.jpg" alt="" loading="lazy"><img src="pasapas/shot-smart.jpg" alt="" loading="lazy">
+    </div>
+  </article>
+</section>
 
-<h2>Kontakt</h2>
-<a class="glass contact" href="mailto:michel@micheldahms.de">
-  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M4 7l8 6 8-6"/></svg>
-  michel@micheldahms.de
-</a>
-
-<footer>© Michel Dahms · <a href="pasapas/datenschutz.html">Datenschutz</a></footer>
+<section class="wrap">
+  <div class="glass cta spot reveal">
+    <h2>Lass uns was bewegen.</h2>
+    <p>Projekt, Idee oder einfach Hallo.</p>
+    <a class="mail" href="mailto:michel@micheldahms.de">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M4 7l8 6 8-6"/></svg>
+      michel@micheldahms.de
+    </a>
+  </div>
+  <footer>© Michel Dahms · <a href="pasapas/">Pas à pas</a> · <a href="pasapas/datenschutz.html">Datenschutz</a></footer>
+</section>
 </main>
+
+<script>
+(() => {
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // letters of the name rise one after another
+  let d = 0;
+  document.querySelectorAll('[data-split]').forEach((w, wi) => {
+    const t = w.textContent; w.textContent = '';
+    [...t].forEach(ch => {
+      const s = document.createElement('span');
+      s.className = 'l' + (wi === 1 ? ' accent' : '');
+      s.textContent = ch; s.style.animationDelay = (d += 0.05) + 's' + (wi === 1 ? ', 1.4s' : '');
+      w.appendChild(s);
+    });
+  });
+
+  // the word that keeps changing
+  const words = [...document.querySelectorAll('.swap span')];
+  let i = 0;
+  const swap = document.querySelector('.swap');
+  const fit = el => swap.style.width = el.getBoundingClientRect().width + 'px';
+  document.fonts.ready.then(() => fit(words[0])); addEventListener('resize', () => fit(words[i]));
+  if (!still) setInterval(() => {
+    const cur = words[i], next = words[(i + 1) % words.length];
+    fit(next);
+    cur.classList.remove('on'); cur.classList.add('out');
+    next.classList.remove('out'); next.classList.add('on');
+    setTimeout(() => cur.classList.remove('out'), 800);
+    i = (i + 1) % words.length;
+  }, 2200);
+
+  // carousel: arrows, drag with the mouse, progress bar
+  const rail = document.getElementById('rail'), bar = document.getElementById('bar');
+  const step = () => (rail.querySelector('.skill').getBoundingClientRect().width + 16);
+  document.querySelectorAll('.arrows button').forEach(b => b.onclick = () => rail.scrollBy({left: step() * b.dataset.dir, behavior: 'smooth'}));
+  const prog = () => {
+    const max = rail.scrollWidth - rail.clientWidth, f = max > 0 ? rail.scrollLeft / max : 0;
+    const vis = rail.clientWidth / rail.scrollWidth;
+    bar.style.width = (vis * 100) + '%'; bar.style.transform = `translateX(${f * (1 / vis - 1) * 100}%)`;
+  };
+  rail.addEventListener('scroll', prog, {passive: true}); addEventListener('resize', prog); prog();
+  let down = false, x0 = 0, s0 = 0, moved = 0;
+  rail.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse') return; down = true; moved = 0; x0 = e.clientX; s0 = rail.scrollLeft; });
+  addEventListener('pointermove', e => { if (!down) return; moved = Math.abs(e.clientX - x0); if (moved > 4) rail.classList.add('drag'); rail.scrollLeft = s0 - (e.clientX - x0); });
+  addEventListener('pointerup', () => { if (!down) return; down = false; rail.classList.remove('drag');
+    const n = Math.round(rail.scrollLeft / step()); rail.scrollTo({left: n * step(), behavior: 'smooth'}); });
+  rail.addEventListener('keydown', e => { if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); rail.scrollBy({left: step() * (e.key === 'ArrowRight' ? 1 : -1), behavior: 'smooth'}); } });
+
+  // tool band: duplicate the chips so it loops seamlessly
+  document.querySelectorAll('[data-dup]').forEach(t => t.innerHTML += t.innerHTML);
+
+  // light follows the pointer on glass
+  document.querySelectorAll('.spot').forEach(el => el.addEventListener('pointermove', e => {
+    const r = el.getBoundingClientRect();
+    el.style.setProperty('--x', (e.clientX - r.left) + 'px'); el.style.setProperty('--y', (e.clientY - r.top) + 'px');
+  }));
+
+  // reveal on scroll
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), {threshold: .15});
+  document.querySelectorAll('.reveal').forEach(el => still ? el.classList.add('in') : io.observe(el));
+})();
+</script>
 </body>
 </html>
