@@ -1,14 +1,14 @@
 /* Liquid glass: a slow, colourful light field behind frosted, softly lit panes. */
 :root{
-  --ink:#f4f6ff; --muted:rgba(232,236,255,.68); --accent:#9db0ff;
-  --glass:rgba(255,255,255,.08); --glass-strong:rgba(255,255,255,.13);
-  --edge:rgba(255,255,255,.22); --edge-soft:rgba(255,255,255,.08);
-  --bg:#0b0e1c;
+  --ink:#f5f5f7; --muted:rgba(245,245,247,.56); --accent:#5e9eff; --hi:#5e9eff;
+  --glass:rgba(255,255,255,.055); --glass-strong:rgba(255,255,255,.10);
+  --edge:rgba(255,255,255,.20); --edge-soft:rgba(255,255,255,.08);
+  --bg:#050507;
 }
 @media (prefers-color-scheme:light){
-  :root{--ink:#141a33;--muted:rgba(20,26,51,.62);--accent:#2f4fd6;
-    --glass:rgba(255,255,255,.45);--glass-strong:rgba(255,255,255,.62);
-    --edge:rgba(255,255,255,.9);--edge-soft:rgba(20,26,51,.06);--bg:#eef1fb}
+  :root{--ink:#1d1d1f;--muted:rgba(29,29,31,.56);--accent:#0066cc;--hi:#0071e3;
+    --glass:rgba(255,255,255,.55);--glass-strong:rgba(255,255,255,.75);
+    --edge:rgba(255,255,255,.95);--edge-soft:rgba(0,0,0,.06);--bg:#f5f5f7}
 }
 *{box-sizing:border-box}
 html{background:var(--bg)}
@@ -18,11 +18,11 @@ body{margin:0;min-height:100vh;color:var(--ink);background:transparent;
 /* the light field */
 .field{position:fixed;inset:-20vmax;z-index:-1;filter:blur(70px) saturate(140%);pointer-events:none}
 .field i{position:absolute;border-radius:50%;opacity:.75;animation:drift 26s ease-in-out infinite alternate}
-.field i:nth-child(1){width:55vmax;height:55vmax;left:5%;top:0;background:radial-gradient(circle,#3d5cff,transparent 65%)}
-.field i:nth-child(2){width:50vmax;height:50vmax;right:0;top:25%;background:radial-gradient(circle,#ef4135,transparent 65%);animation-duration:32s;animation-delay:-8s}
-.field i:nth-child(3){width:45vmax;height:45vmax;left:25%;bottom:-5%;background:radial-gradient(circle,#f0b43c,transparent 65%);animation-duration:38s;animation-delay:-16s;opacity:.55}
-.field i:nth-child(4){width:35vmax;height:35vmax;left:-5%;bottom:20%;background:radial-gradient(circle,#8a5cff,transparent 65%);animation-duration:30s;animation-delay:-4s;opacity:.5}
-@media (prefers-color-scheme:light){.field i{opacity:.45}.field i:nth-child(3){opacity:.35}}
+.field i:nth-child(1){width:60vmax;height:60vmax;left:0;top:-5%;background:radial-gradient(circle,#1f3cff,transparent 62%);opacity:.38}
+.field i:nth-child(2){width:50vmax;height:50vmax;right:-5%;top:30%;background:radial-gradient(circle,#6b3dff,transparent 62%);animation-duration:34s;animation-delay:-8s;opacity:.28}
+.field i:nth-child(3){width:45vmax;height:45vmax;left:30%;bottom:-10%;background:radial-gradient(circle,#00a3ff,transparent 62%);animation-duration:40s;animation-delay:-16s;opacity:.18}
+.field i:nth-child(4){display:none}
+@media (prefers-color-scheme:light){.field i{opacity:.16!important}}
 @keyframes drift{0%{transform:translate(0,0) scale(1)}50%{transform:translate(6vmax,-4vmax) scale(1.1)}100%{transform:translate(-5vmax,5vmax) scale(.95)}}
 @media (prefers-reduced-motion:reduce){.field i{animation:none}}
 
