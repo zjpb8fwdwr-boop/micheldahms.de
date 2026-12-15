@@ -5,10 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Michel Dahms · Motion Design, Video, Apps</title>
 <meta name="description" content="Michel Dahms: Motion Design, Video und Postproduktion, 3D und kleine Apps.">
-<meta name="theme-color" content="#0b0e1c">
+<meta name="theme-color" content="#0b0e1c" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f3f2ee" media="(prefers-color-scheme: light)">
 <script src="lang.js"></script>
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="home.css">
+<link rel="stylesheet" href="light.css">
 </head>
 <body>
 <div class="field" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
@@ -227,7 +229,6 @@ window.applyLang && applyLang();
     size(); addEventListener('resize', size);
     new IntersectionObserver(e => on = e[0].isIntersecting).observe(cv);
     const hi = getComputedStyle(document.documentElement).getPropertyValue('--hi').trim() || '#5e9eff';
-    const dark = matchMedia('(prefers-color-scheme: dark)').matches;
     const frame = now => {
       const t = (now - t0) / 1000;
       if (on || still) {
@@ -242,7 +243,7 @@ window.applyLang && applyLang();
           let Y = y * cx - Z * sx; Z = y * sx + Z * cx;
           const p = 2.6 / (2.6 + Z), d = (1 - Z) / 2;
           g.globalAlpha = .18 + .8 * d;
-          g.fillStyle = k % 7 === 0 ? hi : (dark ? '#fff' : '#1d1d1f');
+          g.fillStyle = k % 7 === 0 ? hi : '#fff';
           const rad = (k % 7 === 0 ? 1.6 : 1.1) * p;
           g.beginPath(); g.arc(W / 2 + X * S * p, H / 2 + Y * S * p, rad, 0, 6.283); g.fill();
         }
@@ -255,7 +256,17 @@ window.applyLang && applyLang();
 
   // Pas à pas: a rendered move, scrubbed by scrolling (Apple style): the phones rise and fan out as the section comes up
   const seq = document.querySelector('.seq');
-  if (seq) {
+  // phones and touch screens: a short clip on a flat tile, played once when it comes into view
+  if (seq && matchMedia('(max-width: 760px), (pointer: coarse)').matches) {
+    const v = document.createElement('video'), dark = matchMedia('(prefers-color-scheme: dark)');
+    v.muted = true; v.playsInline = true; v.preload = 'auto'; v.setAttribute('muted', ''); v.setAttribute('playsinline', '');
+    const pick = () => { const t = v.currentTime; v.src = `pasapas/phones-${dark.matches ? 'dark' : 'light'}.mp4`; if (t) v.currentTime = t; };
+    pick(); dark.addEventListener('change', pick);
+    seq.classList.add('clip'); seq.replaceChildren(v);
+    const end = () => { v.currentTime = Math.max(0, (v.duration || 3) - .05); };
+    if (still) v.addEventListener('loadedmetadata', end, {once: true});
+    else new IntersectionObserver((e, o) => { if (e[0].isIntersecting) { v.play().catch(end); o.disconnect(); } }, {threshold: .6}).observe(seq);
+  } else if (seq) {
     const N = +seq.dataset.frames, cv = seq.querySelector('canvas'), g = cv.getContext('2d'), img = [];
     let want = still ? N - 1 : 0, shown = -1, loaded = false;
     const src = n => `pasapas/seq/f${String(n).padStart(2, '0')}.webp`;

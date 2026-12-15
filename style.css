@@ -5,11 +5,6 @@
   --edge:rgba(255,255,255,.20); --edge-soft:rgba(255,255,255,.08);
   --bg:#050507;
 }
-@media (prefers-color-scheme:light){
-  :root{--ink:#1d1d1f;--muted:rgba(29,29,31,.56);--accent:#0066cc;--hi:#0071e3;
-    --glass:rgba(255,255,255,.55);--glass-strong:rgba(255,255,255,.75);
-    --edge:rgba(255,255,255,.95);--edge-soft:rgba(0,0,0,.06);--bg:#f5f5f7}
-}
 *{box-sizing:border-box}
 html{background:var(--bg)}
 body{margin:0;min-height:100vh;color:var(--ink);background:transparent;
@@ -22,7 +17,6 @@ body{margin:0;min-height:100vh;color:var(--ink);background:transparent;
 .field i:nth-child(2){width:50vmax;height:50vmax;right:-5%;top:30%;background:radial-gradient(circle,#6b3dff,transparent 62%);animation-duration:34s;animation-delay:-8s;opacity:.28}
 .field i:nth-child(3){width:45vmax;height:45vmax;left:30%;bottom:-10%;background:radial-gradient(circle,#00a3ff,transparent 62%);animation-duration:40s;animation-delay:-16s;opacity:.18}
 .field i:nth-child(4){display:none}
-@media (prefers-color-scheme:light){.field i{opacity:.16!important}}
 @keyframes drift{0%{transform:translate(0,0) scale(1)}50%{transform:translate(6vmax,-4vmax) scale(1.1)}100%{transform:translate(-5vmax,5vmax) scale(.95)}}
 @media (prefers-reduced-motion:reduce){.field i{animation:none}}
 

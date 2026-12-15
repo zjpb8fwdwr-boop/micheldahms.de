@@ -1,0 +1,73 @@
+/* Light mode, close to the old site: white and anthracite, a yellow accent,
+   purple only on hover, square buttons in bold capitals. Dark stays liquid glass. */
+@media (prefers-color-scheme:light){
+  :root{--ink:#121212;--muted:rgba(18,18,18,.58);--accent:#121212;--hi:#F5DD02;
+    --yellow:#F5DD02;--purple:#BE02F5;--dark:#2b2b2b;
+    --glass:#fff;--glass-strong:#fff;--edge:rgba(255,255,255,0);--edge-soft:rgba(0,0,0,.09);--bg:#f3f2ee}
+  body{font-family:Roboto,-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif}
+  ::selection{background:var(--yellow);color:#121212}
+  :focus-visible{outline:3px solid var(--purple);outline-offset:3px}
+
+  /* a faint warm light instead of the blue field */
+  .field{filter:blur(90px)}
+  .field i:nth-child(1){background:radial-gradient(circle,#F5DD02,transparent 62%);opacity:.20!important}
+  .field i:nth-child(2){background:radial-gradient(circle,#BE02F5,transparent 62%);opacity:.05!important}
+  .field i:nth-child(3){display:none}
+
+  /* flat white panels instead of glass */
+  .glass,.card,nav{background:#fff;-webkit-backdrop-filter:none;backdrop-filter:none;border:1px solid var(--edge-soft);border-radius:6px;
+    box-shadow:0 1px 2px rgba(0,0,0,.04),0 14px 34px rgba(0,0,0,.06)}
+  .glass::before,.card::before{display:none}
+
+  a{color:var(--ink);text-decoration-color:var(--yellow);text-decoration-thickness:3px;text-underline-offset:3px}
+  a:hover{background:var(--yellow);text-decoration:none}
+  h2{color:var(--dark)}
+
+  nav{border-radius:4px;padding:5px}
+  nav a{border-radius:2px;font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap}
+  @media (max-width:420px){nav a{font-size:12px;letter-spacing:.03em;padding:8px 10px}}
+  nav a:hover{background:var(--yellow)}
+
+  .langs button{border-radius:0;color:var(--muted)}
+  .langs button[aria-pressed=true]{background:var(--dark);color:#fff;border-color:var(--dark)}
+  footer a:hover{color:#121212}
+
+  /* hero */
+  .badge{font-size:13px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--dark);display:flex;align-items:center;gap:.7em}
+  .badge::before{content:"";width:.75em;height:.75em;background:var(--yellow)}
+  .name{font-weight:800;color:#121212}
+  .name .w2{color:#121212;background:linear-gradient(var(--yellow),var(--yellow)) left 86%/0 .2em no-repeat;animation:mark .9s cubic-bezier(.65,0,.2,1) 1.1s forwards}
+  @keyframes mark{to{background-size:100% .2em}}
+  .swap{color:#121212;background:var(--yellow);box-shadow:.14em 0 0 var(--yellow),-.14em 0 0 var(--yellow)}
+
+  /* section heads and arrows */
+  .head h2{color:#121212}
+  .arrows button{border-radius:0;border:0;background:var(--dark);color:#fff;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none;transition:background .2s,color .2s}
+  .arrows button:hover{background:var(--yellow);color:#121212;transform:none}
+
+  /* skill cards: white text block, dark stage like the old dark sections */
+  .skill{border-radius:6px}
+  .stage{--ink:#f5f5f7;--muted:rgba(245,245,247,.56);color:var(--ink);border-bottom:0;
+    background:radial-gradient(120% 90% at 30% 0%,rgba(255,255,255,.07),transparent 60%),var(--dark)}
+  .layers i:nth-child(3){background:rgba(245,221,2,.28)}
+  .spot::after{background:radial-gradient(320px circle at var(--x) var(--y),rgba(245,221,2,.10),transparent 60%)}
+  .progress{height:4px;border-radius:0;background:rgba(0,0,0,.08)}
+  .progress i{border-radius:0;background:var(--dark);opacity:1}
+
+  /* tools */
+  .chip{border-radius:2px;font-size:13px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;box-shadow:none}
+
+  /* the app */
+  .appcase{border-radius:6px}
+  .seq.clip{background:#f5f5f7;border-radius:4px}
+  .appcase .meta img{box-shadow:0 8px 22px rgba(0,0,0,.16)}
+  .pill{border-radius:0;font-size:13px;letter-spacing:.07em;text-transform:uppercase;padding:14px 22px;border:0;box-shadow:none;transition:background .2s,color .2s}
+  .appcase .links .pill:first-child{background:var(--yellow);color:#121212}
+  .appcase .links .pill:last-child{background:var(--dark);color:#fff}
+  .appcase .links .pill:hover{background:var(--purple);color:#fff}
+
+  /* contact: a dark block with the yellow button */
+  .cta{--ink:#fff;--muted:rgba(255,255,255,.62);background:var(--dark);border:0;border-radius:6px;box-shadow:none}
+  .mail{border-radius:0;background:var(--yellow);color:#121212;font-weight:800;font-size:16px;letter-spacing:.03em;padding:18px 30px;transition:background .2s,color .2s}
+  .mail:hover{background:#fff;color:var(--dark);box-shadow:none;transform:none}
+}
