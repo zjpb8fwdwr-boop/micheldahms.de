@@ -7,10 +7,10 @@
 <meta name="description" content="Michel Dahms: Motion Design, Video und Postproduktion, 3D und kleine Apps.">
 <meta name="theme-color" content="#0b0e1c" media="(prefers-color-scheme: dark)">
 <meta name="theme-color" content="#f3f2ee" media="(prefers-color-scheme: light)">
-<script src="lang.js"></script>
-<link rel="stylesheet" href="style.css">
-<link rel="stylesheet" href="home.css">
-<link rel="stylesheet" href="light.css">
+<script src="lang.js?v=3"></script>
+<link rel="stylesheet" href="style.css?v=3">
+<link rel="stylesheet" href="home.css?v=3">
+<link rel="stylesheet" href="light.css?v=3">
 </head>
 <body>
 <div class="field" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
@@ -21,6 +21,20 @@
   <h1 class="name" aria-label="Michel Dahms"><span class="w" data-split>Michel</span> <span class="w w2" data-split>Dahms</span></h1>
   <p class="line">Ich bringe <span class="swap" aria-live="polite"><span class="on">Bilder</span><span>Marken</span><span>Ideen</span><span>Kampagnen</span><span>Apps</span></span> in Bewegung.</p>
 </section>
+
+<section class="showreel" aria-labelledby="showreel" hidden><div class="srstick wrap">
+  <div class="head"><h2 id="showreel" data-i18n="srTitle">Showreel <span>2023.</span></h2></div>
+  <div class="mbp" style="--p:0">
+    <div class="scene">
+      <div class="base"><div class="deck"><i class="keys"></i><i class="pad"></i></div><div class="lip"></div></div>
+      <div class="lid">
+        <div class="shell"></div>
+        <div class="face"><div class="screen"><video src="reel/showreel-2023.mp4" poster="reel/showreel-2023.jpg" muted playsinline loop preload="none" data-i18n-label="srVideo" aria-label="Showreel 2023 von Michel Dahms"></video></div><i class="notch"></i></div>
+      </div>
+    </div>
+  </div>
+  <div class="srbar"><button type="button" class="glass pill sound" data-i18n="srSound">Mit Ton ansehen</button></div>
+</div></section>
 
 <section aria-labelledby="skills">
   <div class="head wrap reveal">
@@ -228,7 +242,7 @@ window.applyLang && applyLang();
     const size = () => { const r = cv.getBoundingClientRect(), dp = devicePixelRatio || 1; W = r.width; H = r.height; cv.width = W * dp; cv.height = H * dp; g.setTransform(dp, 0, 0, dp, 0, 0); };
     size(); addEventListener('resize', size);
     new IntersectionObserver(e => on = e[0].isIntersecting).observe(cv);
-    const hi = getComputedStyle(document.documentElement).getPropertyValue('--hi').trim() || '#5e9eff';
+    const hi = getComputedStyle(document.documentElement).getPropertyValue('--hi').trim() || '#5e9eff', dark = matchMedia('(prefers-color-scheme: dark)');
     const frame = now => {
       const t = (now - t0) / 1000;
       if (on || still) {
@@ -243,7 +257,7 @@ window.applyLang && applyLang();
           let Y = y * cx - Z * sx; Z = y * sx + Z * cx;
           const p = 2.6 / (2.6 + Z), d = (1 - Z) / 2;
           g.globalAlpha = .18 + .8 * d;
-          g.fillStyle = k % 7 === 0 ? hi : '#fff';
+          g.fillStyle = k % 7 === 0 ? hi : (dark.matches ? '#fff' : '#1c1c1e');
           const rad = (k % 7 === 0 ? 1.6 : 1.1) * p;
           g.beginPath(); g.arc(W / 2 + X * S * p, H / 2 + Y * S * p, rad, 0, 6.283); g.fill();
         }
@@ -255,6 +269,30 @@ window.applyLang && applyLang();
   }
 
   // Pas à pas: a rendered move, scrubbed by scrolling (Apple style): the phones rise and fan out as the section comes up
+  // showreel: the MacBook opens while it scrolls into view, the reel plays muted once it is open
+  // the section stays hidden until the reel file is actually on the server
+  const mbp = document.querySelector('.mbp');
+  if (mbp) fetch(mbp.querySelector('video').getAttribute('src'), {method: 'HEAD'}).then(r => { if (r.ok) { mbp.closest('.showreel').hidden = false; reel(); } }).catch(() => {});
+  function reel() {
+    const v = mbp.querySelector('video'), btn = document.querySelector('.showreel .sound');
+    let p = still ? 1 : 0, vis = false;
+    const set = () => {
+      if (!still) {
+        const pin = mbp.closest('.showreel'), r = pin.getBoundingClientRect(), vh = innerHeight, lead = vh * .2;
+        p = Math.min(1, Math.max(0, (lead - r.top) / (pin.offsetHeight - vh + lead)));
+      }
+      mbp.style.setProperty('--p', p.toFixed(4));
+      if (vis && p > .7 && v.paused && !v.dataset.stopped) v.play().catch(() => {});
+    };
+    new IntersectionObserver(e => { vis = e[0].isIntersecting; if (!vis && !v.paused) v.pause(); set(); }, {threshold: .2}).observe(mbp);
+    addEventListener('scroll', () => requestAnimationFrame(set), {passive: true}); set();
+    btn.addEventListener('click', () => {
+      const on = v.muted;
+      v.muted = !on; if (on) { v.currentTime = 0; v.play().catch(() => {}); }
+      btn.textContent = window.t(on ? 'srMute' : 'srSound') || (on ? 'Ton aus' : 'Mit Ton ansehen'); btn.classList.toggle('on', on);
+    });
+  }
+
   const seq = document.querySelector('.seq');
   // phones and touch screens: a short clip on a flat tile, played once when it comes into view
   if (seq && matchMedia('(max-width: 760px), (pointer: coarse)').matches) {
