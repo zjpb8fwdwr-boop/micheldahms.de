@@ -35,8 +35,8 @@
   .layers i:nth-child(3){background:rgba(245,221,2,.45);border-color:#1c1c1e}
   .ar{border-color:rgba(0,0,0,.5)}
   .bars i{background:linear-gradient(#1c1c1e,rgba(0,0,0,.25))}
-  .reels i{border-color:rgba(0,0,0,.35)}.reels div:nth-child(2) i:nth-child(2){background:var(--yellow)}
-  .phone{border-color:rgba(0,0,0,.5)}.phone i{background:rgba(0,0,0,.18)}.phone i:nth-child(4){background:var(--yellow)}
+  .feed,.rsp{--ln:rgba(28,28,30,.75);--fl:rgba(0,0,0,.08);--ac:var(--yellow)}
+  .rsp .cur{stroke:#fff}
   .orbit{border-color:rgba(0,0,0,.2)}.orbit i:nth-child(1){background:var(--yellow)}.orbit i:nth-child(2){background:#1c1c1e}.orbit i:nth-child(3){background:var(--purple)}.orbit b{background:rgba(28,28,30,.75)}
   .spot::after{background:radial-gradient(320px circle at var(--x) var(--y),rgba(255,255,255,.55),transparent 60%)}
 
