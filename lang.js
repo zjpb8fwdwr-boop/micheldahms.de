@@ -39,6 +39,7 @@
     writeSub: ['Zur App, zu Motion Design oder einfach so.', 'About the app, motion design or just to say hi.', 'Pour l’app, le motion design ou juste pour dire bonjour.'],
     reel: ['Drei iPhones mit Pas à pas: Rollenspiel, Heute, Bibliothek', 'Three iPhones showing Pas à pas: role play, today, library', 'Trois iPhone avec Pas à pas : jeu de rôle, aujourd’hui, bibliothèque'],
     helpTitle: ['Pas à pas · Hilfe', 'Pas à pas · Help', 'Pas à pas · Aide'],
+    siteprivTitle: ['Michel Dahms · Datenschutz', 'Michel Dahms · Privacy', 'Michel Dahms · Confidentialité'],
     privTitle: ['Pas à pas · Datenschutz', 'Pas à pas · Privacy', 'Pas à pas · Confidentialité'],
   };
   const i = L.indexOf(l);
