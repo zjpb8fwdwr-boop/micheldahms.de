@@ -9,8 +9,8 @@
 <meta name="theme-color" content="#f3f2ee" media="(prefers-color-scheme: light)">
 <script src="lang.js?v=3"></script>
 <link rel="stylesheet" href="style.css?v=3">
-<link rel="stylesheet" href="home.css?v=3">
-<link rel="stylesheet" href="light.css?v=3">
+<link rel="stylesheet" href="home.css?v=4">
+<link rel="stylesheet" href="light.css?v=4">
 </head>
 <body>
 <div class="field" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
@@ -294,38 +294,39 @@ window.applyLang && applyLang();
   }
 
   const seq = document.querySelector('.seq');
-  // phones and touch screens: a short clip on a flat tile, played once when it comes into view
-  if (seq && matchMedia('(max-width: 760px), (pointer: coarse)').matches) {
-    const v = document.createElement('video'), dark = matchMedia('(prefers-color-scheme: dark)');
-    v.muted = true; v.playsInline = true; v.preload = 'auto'; v.setAttribute('muted', ''); v.setAttribute('playsinline', '');
-    const pick = () => { const t = v.currentTime; v.src = `pasapas/phones-${dark.matches ? 'dark' : 'light'}.mp4`; if (t) v.currentTime = t; };
-    pick(); dark.addEventListener('change', pick);
-    seq.classList.add('clip'); seq.replaceChildren(v);
-    const end = () => { v.currentTime = Math.max(0, (v.duration || 3) - .05); };
-    if (still) v.addEventListener('loadedmetadata', end, {once: true});
-    else new IntersectionObserver((e, o) => { if (e[0].isIntersecting) { v.play().catch(end); o.disconnect(); } }, {threshold: .6}).observe(seq);
-  } else if (seq) {
+  if (seq) {
+    // desktop: frames follow the scroll; phones and touch screens: the same transparent frames play once when they come into view
+    const touch = matchMedia('(max-width: 760px), (pointer: coarse)').matches;
     const N = +seq.dataset.frames, cv = seq.querySelector('canvas'), g = cv.getContext('2d'), img = [];
-    let want = still ? N - 1 : 0, shown = -1, loaded = false;
+    let want = still ? N - 1 : 0, shown = -1, loaded = false, ready = 0, seen = false, played = false;
     const src = n => `pasapas/seq/f${String(n).padStart(2, '0')}.webp`;
     const draw = () => {
       const im = img[want]; if (!im || !im.complete || !im.naturalWidth || shown === want) return;
       if (cv.width !== im.naturalWidth) { cv.width = im.naturalWidth; cv.height = im.naturalHeight; }
       g.clearRect(0, 0, cv.width, cv.height); g.drawImage(im, 0, 0); shown = want;
     };
+    const play = () => {
+      if (played || !seen || ready < N) return; played = true;
+      const t0 = performance.now() + 250, fps = 24;
+      const step = now => { want = Math.min(N - 1, Math.max(0, Math.floor((now - t0) / 1000 * fps))); draw(); if (want < N - 1) requestAnimationFrame(step); };
+      requestAnimationFrame(step);
+    };
     const load = () => {
       if (loaded) return; loaded = true;
       const order = [want, ...Array.from({length: N}, (_, n) => n).filter(n => n !== want)];
-      order.forEach(n => { const im = new Image(); im.decoding = 'async'; im.onload = () => { if (n === want) draw(); }; im.src = src(n); img[n] = im; });
+      order.forEach(n => { const im = new Image(); im.decoding = 'async';
+        im.onload = im.onerror = () => { ready++; if (n === want) draw(); if (touch && !still) play(); };
+        im.src = src(n); img[n] = im; });
     };
     const onScroll = () => {
-      if (still) return;
+      if (still || touch) return;
       const r = seq.getBoundingClientRect(), vh = innerHeight;
       const p = Math.min(1, Math.max(0, (vh - r.top) / (vh * .55 + r.height * .35)));
       want = Math.round(p * (N - 1)); draw();
     };
     new IntersectionObserver(e => { if (e[0].isIntersecting) { load(); onScroll(); } }, {rootMargin: '800px 0px'}).observe(seq);
-    addEventListener('scroll', () => requestAnimationFrame(onScroll), {passive: true});
+    if (touch && !still) new IntersectionObserver((e, o) => { if (e[0].isIntersecting) { seen = true; play(); o.disconnect(); } }, {threshold: .6}).observe(seq);
+    else addEventListener('scroll', () => requestAnimationFrame(onScroll), {passive: true});
   }
 
   // tool band: duplicate the chips so it loops seamlessly
