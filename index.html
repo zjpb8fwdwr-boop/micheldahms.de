@@ -1,11 +1,12 @@
 <!DOCTYPE html>
-<html lang="de">
+<html lang="de" data-title="title">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Michel Dahms · Motion Design, Video, Apps</title>
 <meta name="description" content="Michel Dahms: Motion Design, Video und Postproduktion, 3D und kleine Apps.">
 <meta name="theme-color" content="#0b0e1c">
+<script src="lang.js"></script>
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="home.css">
 </head>
@@ -21,7 +22,7 @@
 
 <section aria-labelledby="skills">
   <div class="head wrap reveal">
-    <h2 id="skills">Was ich mache. <span>Alles, was sich bewegt.</span></h2>
+    <h2 id="skills" data-i18n="skills">Was ich mache. <span>Ein grober Überblick.</span></h2>
     <div class="arrows"><button type="button" data-dir="-1" aria-label="Zurück"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><button type="button" data-dir="1" aria-label="Weiter"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div>
   </div>
   <div class="rail" id="rail" tabindex="0" aria-label="Fähigkeiten, seitlich scrollen">
@@ -31,7 +32,7 @@
         <div><b style="flex:1;background:transparent"></b><b style="flex:2.5;background:rgba(255,255,255,.3)"></b><b style="flex:2;background:rgba(255,255,255,.3)"></b></div>
         <div><b style="flex:4;background:rgba(255,255,255,.18)"></b><b style="flex:2;background:rgba(255,255,255,.18)"></b></div>
         <span class="ph"></span></div></div></div>
-      <div class="txt"><strong>Schnitt &amp; Post</strong><span>Rhythmus finden, Geschichten schneiden, bis jeder Frame sitzt.</span></div>
+      <div class="txt"><strong data-i18n="s1.0"></strong><span data-i18n="s1.1"></span></div>
     </article>
     <article class="glass skill spot">
       <div class="stage"><div class="c ease"><svg viewBox="0 0 200 130" aria-label="Geschwindigkeitskurve, der rechte Griff lässt sich ziehen">
@@ -41,45 +42,45 @@
         <line class="arm" x1="0" y1="118" x2="0" y2="118"/>
         <circle class="kf a" r="3.6" cy="118"/><circle class="kf b" r="3.6" cy="118"/><circle class="inf" r="2.4" cy="118"/>
         <g class="grab" tabindex="0" role="slider" aria-label="Auslauf" aria-valuemin="0" aria-valuemax="100"><circle class="hit" r="14" cy="118"/><circle class="knob" r="5" cy="118"/></g>
-        <text class="hint" y="108" text-anchor="middle">ziehen</text>
+        <text class="hint" y="108" text-anchor="middle" data-i18n="drag">ziehen</text>
         <circle class="obj" cy="-10" r="4.5"/>
       </svg></div></div>
-      <div class="txt"><strong>Motion Design</strong><span>Typo, Grafik und Übergänge mit dem richtigen Timing.</span></div>
+      <div class="txt"><strong data-i18n="s2.0"></strong><span data-i18n="s2.1"></span></div>
     </article>
     <article class="glass skill spot">
       <div class="stage"><canvas class="cloud" aria-hidden="true"></canvas></div>
-      <div class="txt"><strong>2D- &amp; 3D-Animation</strong><span>Formen, die sich verwandeln, und Welten, die man von allen Seiten sieht.</span></div>
+      <div class="txt"><strong data-i18n="s3.0"></strong><span data-i18n="s3.1"></span></div>
     </article>
     <article class="glass skill spot">
       <div class="stage"><div class="c persp"><div class="layers"><i></i><i></i><i></i></div></div></div>
-      <div class="txt"><strong>VFX &amp; Compositing</strong><span>Ebenen, die man nicht sieht, aber spürt.</span></div>
+      <div class="txt"><strong data-i18n="s4.0"></strong><span data-i18n="s4.1"></span></div>
     </article>
     <article class="glass skill spot">
       <div class="stage"><div class="c"><div class="ar"><i class="sky"></i><i class="sun"></i><i class="hill b"></i><i class="hill"></i></div></div><div class="fmt"><span>16:9</span><span>9:16</span><span>1:1</span></div></div>
-      <div class="txt"><strong>Dreh &amp; Formate</strong><span>Ein Bild, jedes Format: vom Film bis zum Reel.</span></div>
+      <div class="txt"><strong data-i18n="s5.0"></strong><span data-i18n="s5.1"></span></div>
     </article>
     <article class="glass skill spot">
       <div class="stage"><div class="c"><div class="bars"><i style="animation-delay:-.2s"></i><i style="animation-delay:-.7s"></i><i style="animation-delay:-.4s"></i><i style="animation-delay:-.9s"></i><i style="animation-delay:-.1s"></i><i style="animation-delay:-.6s"></i><i style="animation-delay:-.3s"></i><i style="animation-delay:-.8s"></i><i style="animation-delay:-.5s"></i></div></div></div>
-      <div class="txt"><strong>Kamera, Licht &amp; Ton</strong><span>Das Handwerk hinter einem Bild, das gut aussieht und gut klingt.</span></div>
+      <div class="txt"><strong data-i18n="s6.0"></strong><span data-i18n="s6.1"></span></div>
     </article>
     <article class="glass skill spot">
       <div class="stage"><div class="c reels"><div><i></i><i></i><i></i><i></i></div><div><i></i><i></i><i></i><i></i></div><div><i></i><i></i><i></i><i></i></div></div></div>
-      <div class="txt"><strong>Kampagnen &amp; Social</strong><span>Reels und Formate, die im Feed hängen bleiben.</span></div>
+      <div class="txt"><strong data-i18n="s7.0"></strong><span data-i18n="s7.1"></span></div>
     </article>
     <article class="glass skill spot">
       <div class="stage"><div class="c"><div class="phone"><i></i><i></i><i></i><i></i></div></div></div>
-      <div class="txt"><strong>Apps &amp; Web</strong><span>Kleine Apps und Seiten, gebaut mit dem Auge eines Animators.</span></div>
+      <div class="txt"><strong data-i18n="s8.0"></strong><span data-i18n="s8.1"></span></div>
     </article>
     <article class="glass skill spot">
       <div class="stage"><div class="c"><div class="orbit"><i></i><i></i><i></i><b></b></div></div></div>
-      <div class="txt"><strong>Teams &amp; Projekte</strong><span>Leute mitnehmen, Abläufe bauen, Dinge fertig machen.</span></div>
+      <div class="txt"><strong data-i18n="s9.0"></strong><span data-i18n="s9.1"></span></div>
     </article>
   </div>
   <div class="progress" aria-hidden="true"><i id="bar"></i></div>
 </section>
 
 <section class="wrap" aria-labelledby="tools">
-  <div class="head reveal"><h2 id="tools">Werkzeuge. <span>Womit ich arbeite.</span></h2></div>
+  <div class="head reveal"><h2 id="tools" data-i18n="tools">Werkzeuge.</h2></div>
 </section>
 <div class="band reveal" aria-label="After Effects, Premiere Pro, Blender, Photoshop, Illustrator, InDesign, Affinity, Unity, Unreal Engine, Xcode, SwiftUI">
   <div class="track" aria-hidden="true" data-dup>
@@ -91,32 +92,34 @@
 </div>
 
 <section class="wrap" aria-labelledby="apps">
-  <div class="head reveal"><h2 id="apps">Gerade dran. <span>Mein Hauptprojekt.</span></h2></div>
+  <div class="head reveal"><h2 id="apps" data-i18n="now">Woran ich gerade arbeite.</h2></div>
   <article class="glass appcase spot reveal">
     <div>
       <div class="meta"><img src="pasapas/icon.png" alt=""><div><h3>Pas à pas</h3><span>iPhone · iPad · Mac</span></div></div>
-      <p>Meine Frau und ich wollten unser Französisch wieder auffrischen, und keine App hat so richtig gepasst. Also baue ich gerade selbst eine. Pas à pas ist im Moment das Projekt, in dem am meisten von mir steckt: Design, Animation, 3D und Code.</p>
-      <p>Ein Lernpfad bis A2, Gespräche aus dem Alltag, kleine Spiele in 3D, Smart-Module, die genau den Fehler erklären, den man gerade macht, und Duelle zu zweit, damit das Üben nicht allein passiert.</p>
-      <div class="links"><a class="glass pill" href="pasapas/">Mehr zur App</a><a class="glass pill" href="pasapas/datenschutz.html">Datenschutz</a></div>
+      <p data-i18n="app1"></p>
+      <p data-i18n="app2"></p>
+      <div class="links"><a class="glass pill" href="pasapas/" data-i18n="more">Mehr zur App</a><a class="glass pill" href="pasapas/datenschutz.html" data-i18n="privacy">Datenschutz</a></div>
     </div>
-    <div class="reel"><video src="pasapas/loop.mp4" poster="pasapas/loop.jpg" autoplay muted loop playsinline preload="metadata" aria-label="Drei iPhones mit Pas à pas: Lernpfad, Café-Spiel in 3D, Smart-Modul"></video></div>
+    <div class="seq" data-frames="48" data-i18n-label="reel" role="img" aria-label="Drei iPhones mit Pas à pas"><canvas></canvas></div>
   </article>
 </section>
 
 <section class="wrap">
   <div class="glass cta spot reveal">
-    <h2>Lass uns was bewegen.</h2>
-    <p>Projekt, Idee oder einfach Hallo.</p>
-    <a class="mail" href="mailto:mail@micheldahms.de">
+    <h2 data-i18n="write">Schreib mir.</h2>
+    <p data-i18n="writeSub">Zur App, zu Motion Design oder einfach so.</p>
+    <a class="mail" data-u="mail">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M4 7l8 6 8-6"/></svg>
-      mail@micheldahms.de
+      <span class="addr">mail (at) micheldahms (punkt) de</span>
     </a>
   </div>
-  <footer>© Michel Dahms · <a href="pasapas/">Pas à pas</a> · <a href="pasapas/datenschutz.html">Datenschutz</a></footer>
+  <footer>© Michel Dahms · <a href="pasapas/">Pas à pas</a> · <a href="pasapas/datenschutz.html" data-i18n="privacy">Datenschutz</a>
+    <span class="langs" role="group" aria-label="Sprache · Language · Langue"><button type="button" data-setlang="de">DE</button><button type="button" data-setlang="en">EN</button><button type="button" data-setlang="fr">FR</button></span></footer>
 </section>
 </main>
-
+<script src="em.js"></script>
 <script>
+window.applyLang && applyLang();
 (() => {
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -250,8 +253,31 @@
     requestAnimationFrame(frame);
   }
 
-  // reduced motion: the app loop stays on its first frame
-  if (still) document.querySelectorAll('video').forEach(v => { v.removeAttribute('autoplay'); v.pause(); });
+  // Pas à pas: a rendered move, scrubbed by scrolling (Apple style): the phones rise and fan out as the section comes up
+  const seq = document.querySelector('.seq');
+  if (seq) {
+    const N = +seq.dataset.frames, cv = seq.querySelector('canvas'), g = cv.getContext('2d'), img = [];
+    let want = still ? N - 1 : 0, shown = -1, loaded = false;
+    const src = n => `pasapas/seq/f${String(n).padStart(2, '0')}.webp`;
+    const draw = () => {
+      const im = img[want]; if (!im || !im.complete || !im.naturalWidth || shown === want) return;
+      if (cv.width !== im.naturalWidth) { cv.width = im.naturalWidth; cv.height = im.naturalHeight; }
+      g.clearRect(0, 0, cv.width, cv.height); g.drawImage(im, 0, 0); shown = want;
+    };
+    const load = () => {
+      if (loaded) return; loaded = true;
+      const order = [want, ...Array.from({length: N}, (_, n) => n).filter(n => n !== want)];
+      order.forEach(n => { const im = new Image(); im.decoding = 'async'; im.onload = () => { if (n === want) draw(); }; im.src = src(n); img[n] = im; });
+    };
+    const onScroll = () => {
+      if (still) return;
+      const r = seq.getBoundingClientRect(), vh = innerHeight;
+      const p = Math.min(1, Math.max(0, (vh - r.top) / (vh * .55 + r.height * .35)));
+      want = Math.round(p * (N - 1)); draw();
+    };
+    new IntersectionObserver(e => { if (e[0].isIntersecting) { load(); onScroll(); } }, {rootMargin: '800px 0px'}).observe(seq);
+    addEventListener('scroll', () => requestAnimationFrame(onScroll), {passive: true});
+  }
 
   // tool band: duplicate the chips so it loops seamlessly
   document.querySelectorAll('[data-dup]').forEach(t => t.innerHTML += t.innerHTML);

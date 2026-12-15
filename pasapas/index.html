@@ -1,24 +1,24 @@
 <!DOCTYPE html>
-<html lang="de">
+<html lang="de" data-title="helpTitle">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Pas à pas · Hilfe</title>
+<script src="../lang.js"></script>
 <link rel="stylesheet" href="../style.css">
 </head>
 <body>
 <div class="field" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
 <main>
-<nav><a href="../">Michel Dahms</a><a href="./">Pas à pas</a><a href="datenschutz.html">Datenschutz</a></nav>
+<nav><a href="../">Michel Dahms</a><a href="./">Pas à pas</a><a href="datenschutz.html" data-i18n="privacy">Datenschutz</a></nav>
+<div data-l10n="de">
 <h1>Pas à pas</h1>
 <p class="lead">Französisch lernen, Schritt für Schritt, allein oder zu zweit.</p>
-
 <h2>Kontakt</h2>
 <div class="card">
 <p>Am schnellsten erreichst du uns direkt in der App unter <strong>Feedback &amp; Wünsche</strong>: Fehler melden, etwas wünschen oder loben. Die Nachricht kommt ohne Namen und ohne Mail-Adresse bei uns an.</p>
-<p>Wenn du eine Antwort möchtest, schreib an <a href="mailto:mail@micheldahms.de">mail@micheldahms.de</a>.</p>
+<p>Wenn du eine Antwort möchtest, schreib an <a data-u="mail">mail (at) micheldahms (punkt) de</a>.</p>
 </div>
-
 <h2>Häufige Fragen</h2>
 <div class="card">
 <p><strong>Wo wird mein Fortschritt gespeichert?</strong><br>Nur auf deinem Gerät. Wenn du die App löschst, ist der Fortschritt weg.</p>
@@ -26,8 +26,41 @@
 <p><strong>Wie spielen wir zu zweit?</strong><br>Im selben WLAN finden sich zwei Geräte von selbst. Aus der Ferne geht es über Game Center: Freund einladen, Einladung annehmen.</p>
 <p><strong>Die Spracherkennung versteht mich nicht.</strong><br>Prüf in den iPhone-Einstellungen unter Datenschutz, ob Mikrofon und Spracherkennung für Pas à pas erlaubt sind, und sprich in normaler Lautstärke.</p>
 </div>
-
-<footer>Pas à pas · <a href="datenschutz.html">Datenschutzerklärung</a></footer>
+</div>
+<div data-l10n="en">
+<h1>Pas à pas</h1>
+<p class="lead">Learn French step by step, on your own or as a pair. The app is in German and made for German speakers.</p>
+<h2>Contact</h2>
+<div class="card">
+<p>The quickest way to reach us is right in the app under <strong>Feedback &amp; Wünsche</strong>: report a bug, ask for something or say what you like. The message reaches us without your name or email address.</p>
+<p>If you would like a reply, write to <a data-u="mail">mail (at) micheldahms (punkt) de</a>.</p>
+</div>
+<h2>Frequently asked questions</h2>
+<div class="card">
+<p><strong>Where is my progress stored?</strong><br>Only on your device. If you delete the app, your progress is gone.</p>
+<p><strong>Why does the app need the microphone?</strong><br>So you can say sentences out loud and have them checked. Speech recognition runs on the device where possible. Recordings are not stored.</p>
+<p><strong>How do we play together?</strong><br>On the same Wi-Fi, two devices find each other on their own. From a distance it works through Game Center: invite a friend, accept the invitation.</p>
+<p><strong>Speech recognition doesn’t understand me.</strong><br>Check under Privacy in the iPhone settings that microphone and speech recognition are allowed for Pas à pas, and speak at a normal volume.</p>
+</div>
+</div>
+<div data-l10n="fr">
+<h1>Pas à pas</h1>
+<p class="lead">Apprendre le français pas à pas, seul ou à deux. L’app est en allemand et s’adresse aux germanophones.</p>
+<h2>Contact</h2>
+<div class="card">
+<p>Le plus rapide est de nous écrire directement dans l’app, sous <strong>Feedback &amp; Wünsche</strong> : signaler un bug, proposer une idée ou dire ce qui te plaît. Le message nous arrive sans ton nom ni ton adresse e-mail.</p>
+<p>Si tu veux une réponse, écris à <a data-u="mail">mail (at) micheldahms (punkt) de</a>.</p>
+</div>
+<h2>Questions fréquentes</h2>
+<div class="card">
+<p><strong>Où ma progression est-elle enregistrée ?</strong><br>Uniquement sur ton appareil. Si tu supprimes l’app, ta progression disparaît.</p>
+<p><strong>Pourquoi l’app a-t-elle besoin du micro ?</strong><br>Pour que tu puisses dire des phrases à voix haute et les faire vérifier. La reconnaissance vocale fonctionne sur l’appareil quand c’est possible. Les enregistrements ne sont pas conservés.</p>
+<p><strong>Comment jouer à deux ?</strong><br>Sur le même Wi-Fi, deux appareils se trouvent tout seuls. À distance, ça passe par Game Center : inviter un ami, accepter l’invitation.</p>
+<p><strong>La reconnaissance vocale ne me comprend pas.</strong><br>Vérifie dans les réglages de l’iPhone, sous Confidentialité, que le micro et la reconnaissance vocale sont autorisés pour Pas à pas, et parle à volume normal.</p>
+</div>
+</div>
+<footer>Pas à pas · <a href="datenschutz.html" data-i18n="privacy">Datenschutz</a> <span class="langs" role="group" aria-label="Sprache · Language · Langue"><button type="button" data-setlang="de">DE</button><button type="button" data-setlang="en">EN</button><button type="button" data-setlang="fr">FR</button></span></footer>
 </main>
+<script src="../em.js"></script>
 </body>
 </html>

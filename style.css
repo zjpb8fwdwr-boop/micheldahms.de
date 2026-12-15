@@ -65,3 +65,9 @@ footer a{color:var(--muted)}
 .app strong{font-size:20px;display:block}
 .app span{color:var(--muted);font-size:15px}
 .contact{display:inline-flex;align-items:center;gap:10px;padding:14px 22px;border-radius:999px;font-weight:700;text-decoration:none;color:var(--ink)}
+
+/* language switch and per-language blocks */
+.langs{display:inline-flex;gap:4px;margin-left:12px;vertical-align:middle}
+.langs button{font:600 12px/1 -apple-system,sans-serif;color:var(--muted);background:transparent;border:1px solid var(--edge-soft);border-radius:999px;padding:6px 9px;cursor:pointer}
+.langs button[aria-pressed=true]{color:var(--ink);border-color:var(--edge)}
+html[lang=de] [data-l10n]:not([data-l10n=de]),html[lang=en] [data-l10n]:not([data-l10n=en]),html[lang=fr] [data-l10n]:not([data-l10n=fr]){display:none}
