@@ -58,9 +58,18 @@ main.home{max-width:1120px;padding:0 0 80px}
 /* 02 Motion: a dot on an easing curve */
 .ease svg{width:80%;height:70%;overflow:visible}
 .ease path{fill:none;stroke:rgba(255,255,255,.85);stroke-width:2.5;stroke-linecap:round}
-.ease .dot{fill:var(--hi);filter:drop-shadow(0 0 10px var(--hi))}
-.ease .h{stroke:rgba(255,255,255,.35);stroke-width:1.5}
-.ease .k{fill:#fff}.ease .kf{fill:var(--bg);stroke:#fff;stroke-width:2}
+.ease .grid{stroke:rgba(255,255,255,.15);stroke-width:1}
+.ease .ph{stroke:var(--hi);stroke-width:1.5}
+.ease .speed{stroke-width:2;stroke-linejoin:round}.ease .speed.b{stroke:var(--hi);opacity:.85}
+.ease .kf{fill:#fff}.ease .inf{fill:rgba(255,255,255,.6)}.ease .obj{fill:#fff}
+.ease .arm{stroke:rgba(255,255,255,.35);stroke-width:1.2}
+.ease .grab{cursor:ew-resize;touch-action:none;outline:none}
+.ease .hit{fill:transparent}
+.ease .knob{fill:var(--hi);stroke:#fff;stroke-width:1.5;transition:r .2s}
+.ease .grab:hover .knob,.ease .grab.on .knob,.ease .grab:focus-visible .knob{r:7}
+.ease .hint{font:600 9px -apple-system,sans-serif;fill:var(--muted);transition:opacity .4s;animation:nudge 2.4s ease-in-out infinite}
+.ease .hint.gone{opacity:0}
+@keyframes nudge{0%,100%{transform:translateX(0)}50%{transform:translateX(3px)}}
 /* 03 3D: point cloud, drawn on canvas */
 .cloud{position:absolute;inset:0;width:100%;height:100%}
 /* 04 VFX: layers sliding apart */
@@ -123,14 +132,8 @@ main.home{max-width:1120px;padding:0 0 80px}
 .appcase p{color:var(--muted);margin:0 0 18px}
 .appcase .links{display:flex;gap:10px;flex-wrap:wrap}
 .pill{padding:11px 18px;border-radius:999px;font-weight:700;font-size:15px;text-decoration:none;color:var(--ink)}
-.phones{position:relative;height:420px}
-.phones img{position:absolute;width:190px;border-radius:30px;border:5px solid #0d0f18;box-shadow:0 30px 60px rgba(0,0,0,.45);transition:transform .8s cubic-bezier(.2,.9,.25,1)}
-.phones img:nth-child(1){left:6%;top:40px;transform:rotate(-9deg)}
-.phones img:nth-child(2){left:30%;top:0;z-index:2;transform:rotate(1deg)}
-.phones img:nth-child(3){left:54%;top:52px;transform:rotate(9deg)}
-.appcase:hover .phones img:nth-child(1){transform:rotate(-13deg) translate(-10px,6px)}
-.appcase:hover .phones img:nth-child(3){transform:rotate(13deg) translate(10px,6px)}
-.appcase:hover .phones img:nth-child(2){transform:translateY(-8px)}
+.reel{position:relative;border-radius:24px;overflow:hidden;aspect-ratio:4/3;background:#09090b;box-shadow:inset 0 0 0 1px var(--edge-soft)}
+.reel video,.reel img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;transform:scale(1.32)}
 
 /* contact */
 .cta{margin-top:90px;text-align:center;padding:clamp(36px,7vw,70px) 24px;border-radius:36px}
@@ -153,12 +156,10 @@ main.home{max-width:1120px;padding:0 0 80px}
 
 @media (max-width:760px){
   .appcase{grid-template-columns:1fr}
-  .phones{height:330px}
-  .phones img{width:150px;border-radius:24px}
   .arrows{display:none}
 }
 @media (prefers-color-scheme:light){
-  .ease path{stroke:#1d1d1f}.ease .h{stroke:rgba(0,0,0,.3)}.ease .k{fill:#1d1d1f}.ease .kf{stroke:#1d1d1f}.layers i,.reels i,.phone,.ar{border-color:rgba(0,0,0,.4)}
+  .ease path{stroke:#1d1d1f}.ease .grid{stroke:rgba(0,0,0,.15)}.ease .obj,.ease .kf{fill:#1d1d1f}.ease .arm{stroke:rgba(0,0,0,.3)}.layers i,.reels i,.phone,.ar{border-color:rgba(0,0,0,.4)}
   .bars i{background:linear-gradient(#1d1d1f,rgba(0,0,0,.3))}.phone i{background:rgba(0,0,0,.2)}.orbit i:nth-child(2){background:#1d1d1f}.orbit{border-color:rgba(20,26,51,.2)}.orbit b{background:rgba(20,26,51,.7)}
   .tl b{opacity:.85}
 }

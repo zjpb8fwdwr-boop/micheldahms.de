@@ -34,12 +34,15 @@
       <div class="txt"><strong>Schnitt &amp; Post</strong><span>Rhythmus finden, Geschichten schneiden, bis jeder Frame sitzt.</span></div>
     </article>
     <article class="glass skill spot">
-      <div class="stage"><div class="c ease"><svg viewBox="0 0 200 130">
-        <line class="h" x1="20" y1="115" x2="62" y2="115"/><line class="h" x1="180" y1="15" x2="22" y2="15"/>
-        <circle class="k" cx="62" cy="115" r="4"/><circle class="k" cx="22" cy="15" r="4"/>
-        <path id="ez" d="M20 115 C62 115 22 15 180 15"/>
-        <rect class="kf" x="14" y="109" width="12" height="12" rx="2" transform="rotate(45 20 115)"/><rect class="kf" x="174" y="9" width="12" height="12" rx="2" transform="rotate(45 180 15)"/>
-        <circle class="dot" r="7"><animateMotion dur="2.6s" repeatCount="indefinite" keyPoints="0;1;1" keyTimes="0;0.7;1" calcMode="linear"><mpath href="#ez"/></animateMotion></circle>
+      <div class="stage"><div class="c ease"><svg viewBox="0 0 200 130" aria-label="Geschwindigkeitskurve, der rechte Griff lässt sich ziehen">
+        <line class="grid" x1="4" y1="118" x2="196" y2="118"/>
+        <path class="speed" d=""/>
+        <line class="ph" x1="10" y1="4" x2="10" y2="124"/>
+        <line class="arm" x1="0" y1="118" x2="0" y2="118"/>
+        <circle class="kf a" r="3.6" cy="118"/><circle class="kf b" r="3.6" cy="118"/><circle class="inf" r="2.4" cy="118"/>
+        <g class="grab" tabindex="0" role="slider" aria-label="Auslauf" aria-valuemin="0" aria-valuemax="100"><circle class="hit" r="14" cy="118"/><circle class="knob" r="5" cy="118"/></g>
+        <text class="hint" y="108" text-anchor="middle">ziehen</text>
+        <circle class="obj" cy="-10" r="4.5"/>
       </svg></div></div>
       <div class="txt"><strong>Motion Design</strong><span>Typo, Grafik und Übergänge mit dem richtigen Timing.</span></div>
     </article>
@@ -88,16 +91,15 @@
 </div>
 
 <section class="wrap" aria-labelledby="apps">
-  <div class="head reveal"><h2 id="apps">Apps. <span>Gebaut, weil ich sie selbst wollte.</span></h2></div>
+  <div class="head reveal"><h2 id="apps">Gerade dran. <span>Mein Hauptprojekt.</span></h2></div>
   <article class="glass appcase spot reveal">
     <div>
       <div class="meta"><img src="pasapas/icon.png" alt=""><div><h3>Pas à pas</h3><span>iPhone · iPad · Mac</span></div></div>
-      <p>Französisch lernen, Schritt für Schritt, allein oder zu zweit. Ein Lernpfad bis A2, Gespräche aus dem Alltag, kleine Spiele in 3D und Smart-Module, die genau den Fehler erklären, den du gerade machst.</p>
+      <p>Meine Frau und ich wollten unser Französisch wieder auffrischen, und keine App hat so richtig gepasst. Also baue ich gerade selbst eine. Pas à pas ist im Moment das Projekt, in dem am meisten von mir steckt: Design, Animation, 3D und Code.</p>
+      <p>Ein Lernpfad bis A2, Gespräche aus dem Alltag, kleine Spiele in 3D, Smart-Module, die genau den Fehler erklären, den man gerade macht, und Duelle zu zweit, damit das Üben nicht allein passiert.</p>
       <div class="links"><a class="glass pill" href="pasapas/">Mehr zur App</a><a class="glass pill" href="pasapas/datenschutz.html">Datenschutz</a></div>
     </div>
-    <div class="phones" aria-hidden="true">
-      <img src="pasapas/shot-heute.jpg" alt="" loading="lazy"><img src="pasapas/shot-lernen.jpg" alt="" loading="lazy"><img src="pasapas/shot-smart.jpg" alt="" loading="lazy">
-    </div>
+    <div class="reel"><video src="pasapas/loop.mp4" poster="pasapas/loop.jpg" autoplay muted loop playsinline preload="metadata" aria-label="Drei iPhones mit Pas à pas: Lernpfad, Café-Spiel in 3D, Smart-Modul"></video></div>
   </article>
 </section>
 
@@ -163,6 +165,50 @@
   rail.addEventListener('keydown', e => { if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); rail.scrollBy({left: step() * (e.key === 'ArrowRight' ? 1 : -1), behavior: 'smooth'}); } });
 
 
+
+  // After Effects speed graph: rest, steep rise, slightly rounded tip, long tail, rest. Drag the right handle to change the tail.
+  const eg = document.querySelector('.ease svg');
+  if (eg) {
+    const k1 = .3, k2 = .86, p = .16, wL = .045, r = .018, n = 400, seg = k2 - k1;
+    let hu = .42;                                         // handle position inside the segment (0..1)
+    const wR = () => .02 + (hu - p) * .5;
+    const X = t => 4 + t * 192, T = u => k1 + u * seg;
+    let v, acc = [], tot = 1;
+    const build = () => {
+      const w = wR(), f = u => Math.exp(-(Math.hypot(u - p, r) - r) / (u < p ? wL : w)), f0 = f(0), f1 = f(1);
+      v = t => { if (t <= k1 || t >= k2) return 0; const u = (t - k1) / seg, z = u < p ? f0 : f1; return Math.max(0, (f(u) - z) / (1 - z)); };
+      let d = ''; acc = [0];
+      for (let k = 0; k <= n; k++) { const t = k / n; d += (k ? 'L' : 'M') + X(t).toFixed(1) + ' ' + (118 - v(t) * 108).toFixed(1); if (k) acc.push(acc[k - 1] + v(t)); }
+      tot = acc[n]; eg.querySelector('.speed').setAttribute('d', d);
+      const hx = X(T(hu)), tip = X(T(p));
+      eg.querySelector('.grab').setAttribute('transform', `translate(${hx} 0)`);
+      eg.querySelector('.grab').setAttribute('aria-valuenow', Math.round((hu - p - .06) / (.96 - p - .06) * 100));
+      eg.querySelector('.hint').setAttribute('x', hx);
+      const arm = eg.querySelector('.arm'); arm.setAttribute('x1', X(k2)); arm.setAttribute('x2', hx);
+    };
+    eg.querySelector('.kf.a').setAttribute('cx', X(k1)); eg.querySelector('.kf.b').setAttribute('cx', X(k2));
+    eg.querySelector('.inf').setAttribute('cx', X(T(.05)));
+    build();
+    const grab = eg.querySelector('.grab'), hint = eg.querySelector('.hint');
+    const setFromX = cx => { const pt = new DOMPoint(cx, 0).matrixTransform(eg.getScreenCTM().inverse());
+      hu = Math.min(.96, Math.max(p + .06, ((pt.x - 4) / 192 - k1) / seg)); hint.classList.add('gone'); build(); };
+    let dragging = false;
+    grab.addEventListener('pointerdown', e => { e.stopPropagation(); e.preventDefault(); dragging = true; grab.setPointerCapture(e.pointerId); grab.classList.add('on'); });
+    grab.addEventListener('pointermove', e => { if (dragging) setFromX(e.clientX); });
+    const stop = () => { dragging = false; grab.classList.remove('on'); };
+    grab.addEventListener('pointerup', stop); grab.addEventListener('pointercancel', stop);
+    grab.addEventListener('keydown', e => { const d = e.key === 'ArrowRight' ? .03 : e.key === 'ArrowLeft' ? -.03 : 0;
+      if (d) { e.preventDefault(); e.stopPropagation(); hu = Math.min(.96, Math.max(p + .06, hu + d)); hint.classList.add('gone'); build(); } });
+    const ph = eg.querySelector('.ph'), obj = eg.querySelector('.obj');
+    const tick = now => {
+      const t = still ? .5 : (now / 3000) % 1, k = Math.round(t * n);
+      ph.setAttribute('x1', X(t)); ph.setAttribute('x2', X(t));
+      obj.setAttribute('cx', 8 + 184 * acc[k] / tot);
+      if (!still) requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  }
+
   // 2D/3D: a cloud of points that turns and morphs between a sphere and a torus knot
   const cv = document.querySelector('.cloud');
   if (cv) {
@@ -203,6 +249,9 @@
     };
     requestAnimationFrame(frame);
   }
+
+  // reduced motion: the app loop stays on its first frame
+  if (still) document.querySelectorAll('video').forEach(v => { v.removeAttribute('autoplay'); v.pause(); });
 
   // tool band: duplicate the chips so it loops seamlessly
   document.querySelectorAll('[data-dup]').forEach(t => t.innerHTML += t.innerHTML);
