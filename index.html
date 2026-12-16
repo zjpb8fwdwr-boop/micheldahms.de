@@ -9,7 +9,7 @@
 <meta name="theme-color" content="#f3f2ee" media="(prefers-color-scheme: light)">
 <script src="lang.js?v=5"></script>
 <link rel="stylesheet" href="style.css?v=3">
-<link rel="stylesheet" href="home.css?v=14">
+<link rel="stylesheet" href="home.css?v=15">
 <link rel="stylesheet" href="light.css?v=9">
 </head>
 <body>
@@ -155,6 +155,9 @@ window.applyLang && applyLang();
     });
   });
 
+  // once the letters stand they are plain text again, not twelve layers
+  setTimeout(() => document.querySelector('.name').classList.add('set'), 1900);
+
   // the word that keeps changing
   const words = [...document.querySelectorAll('.swap span')];
   let i = 0;
@@ -249,7 +252,7 @@ window.applyLang && applyLang();
     const hi = getComputedStyle(document.documentElement).getPropertyValue('--hi').trim() || '#5e9eff', dark = matchMedia('(prefers-color-scheme: dark)');
     const frame = now => {
       const t = (now - t0) / 1000;
-      if (on || still) {
+      if (on && !(window.scenes && scenes.off('skills')) || still) {
         g.clearRect(0, 0, W, H);
         const m = still ? 1 : (1 - Math.cos(t * .5)) / 2, mm = m * m * (3 - 2 * m);
         const ay = t * .45, ax = -.45 + Math.sin(t * .3) * .15, cy = Math.cos(ay), sy = Math.sin(ay), cx = Math.cos(ax), sx = Math.sin(ax);
@@ -305,11 +308,13 @@ window.applyLang && applyLang();
       want = Math.round(p * (N - 1)); draw();
     };
     // in the pinned flight (scenes.js) everything is always "in view": there the pictures are fetched two scenes ahead
-    const due = () => !(window.scenes && scenes.on) || !scenes.off('skills') || !scenes.off('app') || scenes.reel() > .5;
+    const due = () => !(window.scenes && scenes.on) || !scenes.off('skills') || !scenes.off('app') || scenes.reel() > .5 || touch && !scenes.off('showreel');
     let inView = false; const get = () => { if (inView && due()) { load(); onScroll(); } };
     new IntersectionObserver(e => { inView = e[0].isIntersecting; get(); }, {rootMargin: '800px 0px'}).observe(seq);
     if (!loaded) addEventListener('scroll', get, {passive: true});
-    if (touch && !still) new IntersectionObserver((e, o) => { if (e[0].isIntersecting) { seen = true; play(); o.disconnect(); } }, {threshold: .6}).observe(seq);
+    if (touch && !still) new IntersectionObserver((e, o) => { if (!e[0].isIntersecting) return; o.disconnect();
+      const come = () => { if (window.scenes && scenes.came('app') < .7) return; removeEventListener('scroll', come); seen = true; play(); };
+      addEventListener('scroll', come, {passive: true}); come(); }, {threshold: .6}).observe(seq);
     else addEventListener('scroll', () => requestAnimationFrame(onScroll), {passive: true});
   }
 
@@ -336,7 +341,7 @@ window.applyLang && applyLang();
   document.querySelectorAll('.reveal').forEach(el => still ? el.classList.add('in') : io.observe(el));
 })();
 </script>
-<script src="scenes.js?v=1"></script>
-<script src="reel.js?v=4"></script>
+<script src="scenes.js?v=2"></script>
+<script src="reel.js?v=5"></script>
 </body>
 </html>

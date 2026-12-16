@@ -36,7 +36,7 @@
       const px = r => ({w: r[2] / 100 * W, x: (r[0] + r[2] / 2) / 100 * W, y: (r[1] + r[3] / 2) / 100 * H});
       const mix = (a, b, k) => a + (b - a) * k, A = px(move.rects[i]), B = px(move.rects[Math.min(i + 1, move.rects.length - 1)]), k = p - i;
       const far = {w: mix(A.w, B.w, k), x: mix(A.x, B.x, k), y: mix(A.y, B.y, k)}, box = stick.getBoundingClientRect();
-      const near = {w: size(), x: innerWidth / 2 - box.left - lap.offsetLeft, y: touch ? far.y : innerHeight / 2 - box.top - lap.offsetTop};
+      const near = {w: size(), x: innerWidth / 2 - box.left - lap.offsetLeft, y: touch && !(window.scenes && scenes.on) ? far.y : innerHeight / 2 - box.top - lap.offsetTop};
       const now = px(move.rects[Math.max(0, shown - O)]), s = far.w * Math.pow(near.w / far.w, amt) / now.w;
       lap.style.transform = `translate(${(mix(far.x, near.x, amt) - s * now.x).toFixed(2)}px,${(mix(far.y, near.y, amt) - s * now.y).toFixed(2)}px) scale(${s.toFixed(5)})`;
     };
@@ -60,8 +60,7 @@
     const unpack = n => {
       if (!files[n] || maps.has(n) || busy.has(n)) return;
       busy.add(n);
-      const opt = touch && n !== O && n !== F ? {resizeWidth: 1100, resizeHeight: 715, resizeQuality: 'high'} : undefined;
-      (opt ? createImageBitmap(files[n], opt).catch(() => createImageBitmap(files[n])) : createImageBitmap(files[n]))
+      createImageBitmap(files[n])
         .then(b => { maps.set(n, b); wake(); }).catch(() => {}).finally(() => busy.delete(n));
     };
     const around = () => {
@@ -69,10 +68,10 @@
       for (let d = 0; d <= KEEP; d++) { unpack(c + d * ahead); if (d < 4) unpack(c - d * ahead); }
       for (const [n, b] of maps) if (!anchor(n) && Math.abs(n - c) > KEEP + 4) { b.close(); maps.delete(n); }
     };
-    const fill = order => {
+    const fill = order => {   // touch screens: smaller pictures while the lid opens (s/), the full ones from the open display on
       const next = () => {
         const n = order.shift(); if (n === undefined) return;
-        get(`reel/laptop/f${String(n).padStart(2, '0')}.webp?v=${ver}`).then(r => r.blob())
+        get(`reel/laptop/${touch && n < O ? 's/' : ''}f${String(n).padStart(2, '0')}.webp?v=${ver}`).then(r => r.blob())
           .then(b => { files[n] = b; if (anchor(n) || Math.abs(n - pos()) <= KEEP) unpack(n); wake(); }).catch(() => {}).finally(next);
       };
       for (let k = 0; k < 6; k++) next();
@@ -232,10 +231,11 @@ out vec2 at; void main() { vec2 q = vec2(gl_VertexID & 1, gl_VertexID >> 1) * 2.
     const early = () => { if (!navigator.connection?.saveData) (window.requestIdleCallback || setTimeout)(load); };
     document.readyState === 'complete' ? early() : addEventListener('load', early);
     let rolled = still;
+    const roll = () => { if (touch && vis && !rolled && (!window.scenes || scenes.came('showreel') > .7)) { rolled = rolling = true; wake(); } };
+    if (touch) addEventListener('scroll', roll, {passive: true});
     new IntersectionObserver(e => {
       vis = e[0].isIntersecting; if (!vis) go(false);
-      if (touch && vis && !rolled) { rolled = rolling = true; }
-      state(); scrub();
+      roll(); state(); scrub();
     }, {threshold: touch ? .5 : .2}).observe(lap);
     if (!touch) addEventListener('scroll', scrub, {passive: true});
     addEventListener('scene', () => { state(); if (window.scenes && scenes.off('showreel')) go(false); });
