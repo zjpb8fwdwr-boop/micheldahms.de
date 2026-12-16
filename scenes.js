@@ -40,7 +40,6 @@
   // ---- through the MacBook: Command-Tab on its display, the scene on it is the real one, only smaller and cut
   // to the display; display and scene grow together until the display is as large as the screen
   const by = n => S.find(s => s.name === n), reel = by('showreel'), next = by('skills'), lap = reel.el.querySelector('.lap'), desk = lap.querySelector('.desk');
-  const smoother = x => x * x * x * (x * (6 * x - 15) + 10);
   let diving = false, plain = false, spread = 0, covered = false, box = null;
   const vars = new Map(), tell = (el, k, v) => { if (vars.get(k) !== v) { vars.set(k, v); el.style.setProperty(k, v); } };   // only what changed
   const cover = c => { if (c !== covered) { covered = c; dispatchEvent(new Event('scene')); } };   // the video behind the new tab rests
@@ -59,8 +58,7 @@
     const st = reel.body, k0 = m.a, dw = n('--sw') * W * k0, dh = n('--sh') * H * k0;
     const bx = box.lx + m.e + k0 * n('--sx') * W + dw / 2, by0 = box.ly + m.f + k0 * n('--sy') * H + dh / 2, rw = dw, rh = dh;
     const cw = vw, ch = 2 * (box.lh - vh / 2), Z = Math.max(cw / rw, ch / rh) * 1.01;   // the window covers the screen
-    const lean = clamp(Math.log(Math.max(1.04, .97 * vw / dw)) / Math.log(Z), .03, .5);   // a first small step towards the display, so that the tabs can be read
-    const k = lean * soft(part(x, 0, .36)) + (1 - lean) * smoother(part(x, .42, .97)), z = Math.pow(Z, k), along = (z - 1) / (Z - 1);
+    const k = .5 - .5 * Math.cos(Math.PI * part(x, 0, .975)), z = Math.pow(Z, k), along = (z - 1) / (Z - 1);
     const X = ox + bx + (vw / 2 - ox - bx) * along, Y = oy + by0 + (vh / 2 - oy - by0) * along, w = rw * z, h = rh * z;
     st.style.transform = `translate(${(X - ox - z * bx).toFixed(2)}px,${(Y - oy - z * by0).toFixed(2)}px) scale(${z.toFixed(5)})`;
     st.style.opacity = 1 - soft(part(x, .92, .985));
@@ -68,7 +66,7 @@
     const open = soft(part(x, .345, .385));
     tell(desk, '--hud', (soft(part(x, .03, .09)) * (1 - soft(part(x, .335, .375)))).toFixed(3)); tell(desk, '--pick', soft(part(x, .2, .245)).toFixed(3));
     tell(lap, '--open', open.toFixed(4)); cover(open >= 1);
-    tell(lap, '--soft', soft(part(x, .42, .7)).toFixed(3));   // the laptop goes out of focus, the display stays sharp
+    tell(lap, '--soft', soft(part(x, .38, .7)).toFixed(3));   // the laptop goes out of focus, the display stays sharp
     // the scene on the display
     const fill = Math.max(rw / vw, rh / vh), c = Math.pow(fill, 1 - k);
     if (!spread) {   // the scene's strips reach both edges of the window, which is wider than the screen in relation
@@ -124,7 +122,9 @@
   });
 
   const tick = now => {
-    raf = 0; const dt = Math.min(50, now - last), goal = scrollY / vh; last = now;
+    raf = 0; const dt = Math.min(50, now - last), at = scrollY / vh; last = now; let goal = at;
+    // once begun, the flight through the MacBook runs through in one go, however little was scrolled; settle() brings the page along
+    if (api.on && !touch && free && at > reel.c + .006 && at < reel.d) goal = dir > 0 ? reel.d : reel.c;
     let step = (goal - y) * (1 - Math.exp(-dt / 85));
     if (api.on && !plain) {   // nobody switches apps on a closed laptop: whoever is early sees the lid open first, quickly
       const edge = y <= reel.c && goal > reel.c && y + step > reel.c ? reel.c : y >= reel.d && goal < reel.d && y + step < reel.d ? reel.d : -1;
@@ -137,7 +137,7 @@
     }
     if (api.on && !plain && y + step > reel.c + .002 && y + step < reel.d - .002) {   // Command-Tab takes its time, however fast the swipe was
       const top = (reel.d - reel.c) / (Math.abs(goal - y) > reel.d - reel.c + .5 ? 700 : 1850);
-      pace = Math.min(top, pace + top * dt / 160); step = clamp(step, -pace * dt, pace * dt);
+      pace = Math.min(top, pace + top * dt / 80); step = clamp(step, -pace * dt, pace * dt);
     } else pace = 0;
     y += step; if (Math.abs(goal - y) < .0006) y = goal;
     if (!free && api.on && y > reel.b - .05) guard();
@@ -169,7 +169,7 @@
       tries++; to(top, 500); return;
     }
     const p = scrollY / vh, s = S.find(s => p > s.c + .004 && p < s.d - .004 && s !== S[S.length - 1]); if (!s) return;
-    const x = part(p, s.c, s.d), on = dir > 0 ? x > .1 : x > .9, target = on ? s.d + .02 : s.c - .02;
+    const x = part(p, s.c, s.d), on = s === reel ? dir > 0 : dir > 0 ? x > .1 : x > .9, target = on ? s.d + .02 : s.c - .02;
     to(target * vh, 420 + 620 * Math.abs(target - p));
   };
   let held = false; addEventListener('pointerdown', () => { held = true; if (!touch) halt(); }); ['pointerup', 'pointercancel', 'blur'].forEach(e => addEventListener(e, () => { held = false; }));
