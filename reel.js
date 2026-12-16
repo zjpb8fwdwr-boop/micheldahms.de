@@ -130,7 +130,7 @@
         if (rush) cur = Math.min(O, cur + dt * .1);   // somebody is already scrolling on
         else if (maps.has(Math.min(O, Math.floor(cur) + 1))) cur = Math.min(O, cur + dt * .03);
         goal = O; if (cur >= O) { rolling = false; rest(); }
-      } else cur += (goal - cur) * (1 - Math.exp(-dt / 70));   // the wheel comes in steps, the camera glides
+      } else cur += clamp((goal - cur) * (1 - Math.exp(-dt / 70)), -dt * .12, dt * .075);   // the wheel comes in steps, the camera glides
       if (Math.abs(goal - cur) < .02) cur = goal;
       if (amt !== to) {
         const x = clamp((now - since) / 1050, 0, 1); amt = x === 1 ? to : from + (to - from) * (x < .5 ? 4 * x * x * x : 1 - Math.pow(2 - 2 * x, 3) / 2);

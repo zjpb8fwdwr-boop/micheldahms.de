@@ -32,7 +32,7 @@
     s.el.style.setProperty('--in', i.toFixed(4)); s.el.style.setProperty('--out', o.toFixed(4));
     if (s.name === 'hero') { st.opacity = 1 - part(o, .45, .95); return; }
     const z = i < 1 ? 1 / (1 + Math.pow(1 - i, 1.6) * 1.9) : 1 / (1 - Math.pow(o, 1.5) * .5);
-    const scale = z * s.k;
+    const scale = z * s.k * (s.name === 'showreel' ? 1 + .035 * push : 1);
     st.transform = Math.abs(scale - 1) < .0005 ? '' : `scale(${scale.toFixed(4)})`;
     st.opacity = i < 1 ? soft(part(i, .22, .85)) : o > 0 ? 1 - soft(part(o, .06, .6)) : '';
   };
@@ -85,6 +85,31 @@
   };
   api.follow = () => { if (diving) dive(part(y, reel.c, reel.d)); };   // the laptop moved by itself
 
+  // ---- nobody rushes past the showreel: on the first visit the way on opens once the lid is up and the video has run for a
+  // moment. Pushing on before that meets a soft resistance, and a fine line shows how long it still takes.
+  const HOLD = 2600, MOST = 5000, KEY = 'reel-seen';
+  let free = !!location.hash, push = 0, strain = 0, watched = 0, stood = 0, clock = 0, patience = 2400;
+  try { free = free || !!sessionStorage.getItem(KEY); } catch {}
+  const line = document.createElement('div'); line.className = 'hold'; line.innerHTML = '<i></i>'; line.setAttribute('aria-hidden', 'true'); reel.el.append(line);
+  const release = () => {
+    if (free) return; free = true; clearInterval(clock); try { sessionStorage.setItem(KEY, '1'); } catch {}
+    line.style.setProperty('--p', 1); setTimeout(() => line.classList.remove('on'), 350); length();
+  };
+  const guard = () => {   // runs from the first arrival on
+    if (free || clock) return; let t = performance.now();
+    clock = setInterval(() => {
+      const now = performance.now(), dt = Math.min(250, now - t); t = now;
+      if (document.hidden || !api.on || y < reel.b - .05 || y > reel.c + .05) return;
+      if (api.ready()) watched += dt; if (touch || y > reel.c - .1) stood += dt;   // pictures that never come do not lock anybody in
+      const p = Math.max(watched / HOLD, stood / MOST); line.style.setProperty('--p', Math.min(1, p).toFixed(3)); if (p >= 1) { if (!api.ready()) patience = 0; release(); }
+    }, 80);
+  };
+  let quiet = 0;
+  const press = by => {
+    strain = clamp(Math.max(strain, by)); line.classList.add('on'); clearTimeout(quiet); quiet = setTimeout(() => line.classList.remove('on'), 1600); wake();
+  };
+  const length = () => { main.style.height = !api.on ? '' : touch ? `calc(${(end * vh).toFixed(1)}px + 100lvh)` : ((free ? end : reel.c) + 1) * vh + 'px'; };   // mouse: until then the page simply ends here
+
   let y = 0, last = 0, raf = 0, pace = 0, waiting = 0;
   const show = () => { S.forEach(s => put(s, part(y, s.a, s.b), s.name === 'contact' ? 0 : part(y, s.c, s.d))); dive(part(y, reel.c, reel.d)); api.hear(); };
 
@@ -106,7 +131,7 @@
       if (edge < 0 || api.ready()) waiting = 0;
       else {
         waiting = waiting || now; api.hurry();
-        if (now - waiting < 2400) { y = edge; pace = 0; show(); wake(); return; }
+        if (now - waiting < patience) { y = edge; pace = 0; show(); wake(); return; }
         plain = true; waiting = 0;   // its pictures are still on their way: the plain flight
       }
     }
@@ -115,9 +140,11 @@
       pace = Math.min(top, pace + top * dt / 160); step = clamp(step, -pace * dt, pace * dt);
     } else pace = 0;
     y += step; if (Math.abs(goal - y) < .0006) y = goal;
+    if (!free && api.on && y > reel.b - .05) guard();
+    if (!fingers) strain *= Math.exp(-dt / 170); push += (strain - push) * (1 - Math.exp(-dt / 80)); if (strain + push < .003) strain = push = 0;
     if (plain && (y <= reel.c || y >= reel.d)) plain = false;
     api.on ? show() : flow();
-    if (y !== goal) wake();
+    if (y !== goal || push || strain) wake();
   };
   const wake = () => { if (!raf) { if (performance.now() - last > 100) last = performance.now() - 16; raf = requestAnimationFrame(tick); } };
 
@@ -136,6 +163,7 @@
     if (!api.on || glide) return;
     if (touch) {   // whatever moved the page other than a swipe: a reload, the status bar, a trackpad on an iPad
       const at = scrollY / vh, all = S.map(s => s.b), near = all.reduce((a, b) => Math.abs(b - at) < Math.abs(a - at) ? b : a), go = all.filter(b => dir > 0 ? b > at : b < at), want = Math.abs(near - at) < .06 ? near : go.length ? (dir > 0 ? Math.min(...go) : Math.max(...go)) : near;
+      if (!free && want > reel.b) { press(.8); to(reel.b * vh, 500); return; }
       const top = Math.min(want * vh, root.scrollHeight - innerHeight);
       if (fingers || Math.abs(top - scrollY) < 2 || tries > 3) return;
       tries++; to(top, 500); return;
@@ -160,19 +188,22 @@
       if (g.way === 1) return; if (e.cancelable) e.preventDefault();
       if (!g.go && there()) { g.go = true; g.from = here(); g.y = t.clientY; return; }   // it arrived under the finger
       g.dy = dy; g.far = Math.abs(dy) > Math.abs(g.far) ? dy : g.far;
+      if (g.go && g.way === 2 && !free && dy < 0 && S[g.from] === reel) return press(Math.min(.95, -dy / 260));
       if (g.go && g.way === 2) scrollTo({top: Math.max(0, S[g.from].b * vh - Math.sign(dy) * Math.min(Math.abs(dy) * .3, vh * .05)), behavior: 'instant'});
     };
     const up = e => {
       fingers = e.touches.length; const q = g; if (fingers) return; g = null;
       if (!q || !q.go || q.way !== 2) return rest();
-      const on = e.type === 'touchend' && Math.abs(q.dy) > 18 && Math.abs(q.dy) > Math.abs(q.far) * .6;   // taken back: stay
+      const on = !(!free && q.dy < 0 && S[q.from] === reel) && e.type === 'touchend' && Math.abs(q.dy) > 18 && Math.abs(q.dy) > Math.abs(q.far) * .6;   // taken back: stay
       aim = Math.min(S.length - 1, Math.max(0, q.from + (on ? -Math.sign(q.dy) : 0))); if (on && aim !== q.from) since = performance.now();
       to(S[aim].b * vh, aim === q.from ? 260 : 620);
     };
     addEventListener('touchstart', down, {passive: true}); addEventListener('touchmove', move, {passive: false}); ['touchend', 'touchcancel'].forEach(e => addEventListener(e, up, {passive: true}));
     if (window.visualViewport) visualViewport.addEventListener('resize', () => root.classList.toggle('zoomed', visualViewport.scale > 1.02));
   }
+  if (!touch) addEventListener('wheel', e => { if (!free && api.on && e.deltaY > 0 && y > reel.c - .12) press(strain + Math.min(.3, e.deltaY / 500)); }, {passive: true});
   addEventListener('wheel', e => { if (glide && Math.abs(e.deltaY) > 3) { halt(); rest(); } }, {passive: true});   // not the last breath of a trackpad's momentum
+  addEventListener('keydown', e => { if (!touch && !free && api.on && y > reel.c - .12 && ['PageDown', 'ArrowDown', 'End', ' '].includes(e.key) && !e.target.closest('button,input')) press(.7); });
   addEventListener('keydown', () => { if (glide) { halt(); rest(); } });
   addEventListener('scroll', () => {
     if (scrollY !== prev) dir = scrollY > prev ? 1 : -1; prev = scrollY; wake();
@@ -180,6 +211,7 @@
   }, {passive: true});
   addEventListener('focusin', e => {   // the keyboard reaches a scene that is not here yet: go there
     const s = api.on && e.target.matches(':focus-visible') && S.find(s => s.el.contains(e.target));
+    if (s && s.b > reel.b) release();
     if (s && (scrollY / vh < s.b || scrollY / vh > s.c)) to((s.b + .02) * vh, 700);
   });
 
@@ -196,7 +228,7 @@
       s.tall = tall; s.k = Math.min(1, (vh - (touch ? 36 : 56)) / tall); if (s.k < (touch && vh > vw ? .5 : .74)) fits = false; s.el.style.setProperty('--fit', s.k.toFixed(4));
     }
     api.on = fits; root.classList.toggle('scenes', fits); root.classList.toggle('flow', !fits);
-    main.style.height = !fits ? '' : touch ? `calc(${(end * vh).toFixed(1)}px + 100lvh)` : (end + 1) * vh + 'px';
+    length();
     stops.forEach((e, i) => { e.style.top = fits ? (S[i].b * vh).toFixed(1) + 'px' : ''; });
     S.forEach(s => { const st = s.body.style; st.transform = st.opacity = st.transformOrigin = ''; s.el.classList.remove('off'); s.off = undefined; });
     diving = false; spread = 0; lap.classList.remove('switching'); next.body.style.clipPath = '';
