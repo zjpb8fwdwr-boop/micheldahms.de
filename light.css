@@ -1,17 +1,17 @@
 /* Light mode: the same liquid glass and moving light as dark mode, in the colours of the old site:
-   anthracite ink, a warm yellow light and accent, purple for fine lines. */
+   anthracite ink on a neutral grey, yellow as accent only, purple for fine lines. */
 @media (prefers-color-scheme:light){
   :root{--ink:#1c1c1e;--muted:rgba(28,28,30,.56);--accent:#1c1c1e;--hi:#BE02F5;
     --yellow:#F5DD02;--purple:#BE02F5;
     --glass:rgba(255,255,255,.50);--glass-strong:rgba(255,255,255,.78);
-    --edge:rgba(255,255,255,.95);--edge-soft:rgba(0,0,0,.06);--bg:#f6f5f0}
+    --edge:rgba(255,255,255,.95);--edge-soft:rgba(0,0,0,.06);--bg:#f5f5f7}
   ::selection{background:var(--yellow);color:#1c1c1e}
   :focus-visible{outline:2px solid var(--purple);outline-offset:3px}
 
-  /* the light field: warm yellow with a breath of purple */
-  .field i:nth-child(1){background:radial-gradient(circle,#F5DD02,transparent 62%);opacity:.42!important}
-  .field i:nth-child(2){background:radial-gradient(circle,#BE02F5,transparent 62%);opacity:.10!important}
-  .field i:nth-child(3){background:radial-gradient(circle,#ffb800,transparent 62%);opacity:.16!important}
+  /* the light field: cool and quiet, a blue haze with a breath of purple; yellow stays for accents only */
+  .field i:nth-child(1){background:radial-gradient(circle,#8fa8ff,transparent 62%);opacity:.20!important}
+  .field i:nth-child(2){background:radial-gradient(circle,#BE02F5,transparent 62%);opacity:.06!important}
+  .field i:nth-child(3){background:radial-gradient(circle,#7cc8ff,transparent 62%);opacity:.12!important}
 
   .glass,.card,nav{box-shadow:inset 0 1px 0 var(--edge),0 18px 44px rgba(60,50,0,.08)}
   .glass::before,.card::before{background:linear-gradient(120deg,rgba(255,255,255,.7),transparent 35%,transparent 65%,rgba(255,255,255,.3))}

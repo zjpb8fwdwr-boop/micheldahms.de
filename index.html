@@ -9,8 +9,8 @@
 <meta name="theme-color" content="#f3f2ee" media="(prefers-color-scheme: light)">
 <script src="lang.js?v=3"></script>
 <link rel="stylesheet" href="style.css?v=3">
-<link rel="stylesheet" href="home.css?v=6">
-<link rel="stylesheet" href="light.css?v=6">
+<link rel="stylesheet" href="home.css?v=8">
+<link rel="stylesheet" href="light.css?v=8">
 </head>
 <body>
 <div class="field" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
@@ -24,7 +24,7 @@
 
 <section class="showreel" aria-labelledby="showreel" hidden><div class="srstick wrap">
   <div class="head"><h2 id="showreel" data-i18n="srTitle">Showreel <span>2023.</span></h2></div>
-  <div class="lap" data-frames="60" style="--sx:19.937%;--sy:5.742%;--sw:60.127%;--sh:56.374%"><canvas></canvas><video src="reel/showreel-2023.mp4" poster="reel/showreel-2023.jpg" muted playsinline loop preload="none" data-i18n-label="srVideo" aria-label="Showreel 2023 von Michel Dahms"></video></div>
+  <div class="lap" data-frames="60" data-v="2" style="--sx:26.799%;--sy:9.034%;--sw:46.511%;--sh:46.962%"><canvas></canvas><video src="reel/showreel-2023.mp4" poster="reel/showreel-2023.jpg" muted playsinline loop preload="none" data-i18n-label="srVideo" aria-label="Showreel 2023 von Michel Dahms"></video></div>
   <div class="srbar"><button type="button" class="glass pill sound" data-i18n="srSound">Mit Ton ansehen</button></div>
 </div></section>
 
@@ -270,7 +270,7 @@ window.applyLang && applyLang();
     const v = lap.querySelector('video'), btn = document.querySelector('.showreel .sound'), cv = lap.querySelector('canvas'), g = cv.getContext('2d');
     const N = +lap.dataset.frames, img = [], touch = matchMedia('(max-width: 760px), (pointer: coarse)').matches;
     let want = still ? N - 1 : 0, shown = -1, loaded = false, ready = 0, vis = false, played = false;
-    const src = n => `reel/laptop/f${String(n).padStart(2, '0')}.webp`;
+    const src = n => `reel/laptop/f${String(n).padStart(2, '0')}.webp?v=${lap.dataset.v}`;
     const open = () => want >= N - 1;
     const draw = () => {
       const im = img[want]; if (im && im.complete && im.naturalWidth && shown !== want) {
