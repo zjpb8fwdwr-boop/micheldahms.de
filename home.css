@@ -275,14 +275,14 @@ main.home{max-width:1120px;padding:0 0 80px}
 .scenes [data-scene]{position:fixed;inset:0;margin:0;height:100vh;height:100svh;min-height:0;display:flex;flex-direction:column;justify-content:center;will-change:transform,opacity}
 .scenes [data-scene].off{opacity:0!important;pointer-events:none;z-index:-1}
 .scenes [data-scene=hero]{z-index:5;padding-top:0}.scenes [data-scene=showreel]{z-index:4;will-change:auto}.scenes [data-scene=skills]{z-index:3}.scenes [data-scene=app]{z-index:2}.scenes [data-scene=contact]{z-index:1}
-.scenes .srstick{position:relative;transform-origin:50% 53.5%}
+.scenes .srstick{position:relative}
 .scenes .hero{pointer-events:none}
 .scenes [data-scene] .head,.scenes .cta{margin-top:0}.scenes .scene section+section .head{margin-top:44px}
 /* cards arrive one behind the other */
 .scenes .skill{--k:clamp(0,var(--in,1) * 1.9 - .5 - var(--n,0) * .1,1);scale:calc(.62 + .38 * var(--k));opacity:var(--k)}
 .scenes .skill:nth-child(2){--n:1}.scenes .skill:nth-child(3){--n:2}.scenes .skill:nth-child(4){--n:3}.scenes .skill:nth-child(n+5){--n:4}
 /* a scene made smaller to fit a low window still reaches both edges */
-.scenes [data-scene]{--gut:max(clamp(20px,5vw,48px),calc(50vw / var(--fit,1) - 512px));left:calc(50vw - 50vw / var(--fit,1));right:calc(50vw - 50vw / var(--fit,1))}
+.scenes [data-scene]{--gut:max(calc(clamp(20px,5vw,48px) + 50vw / var(--fit,1) - 50vw),calc(50vw / var(--fit,1) - 512px));left:calc(50vw - 50vw / var(--fit,1));right:calc(50vw - 50vw / var(--fit,1))}
 /* what flies past the camera must not make the page wider */
 html.flow,html.flow body,html.scenes,html.scenes body{overflow-x:clip;overflow-y:visible}
 
@@ -311,3 +311,18 @@ html .home .chip{box-shadow:inset 0 1px 0 var(--edge),0 2px 5px rgba(0,0,0,.05)}
 html .home .skill{box-shadow:inset 0 1px 0 var(--edge),0 8px 20px rgba(0,0,0,.07)}
 /* phones: the soft light runs out before the browser's own bars */
 @media (pointer:coarse){.field::after{content:"";position:fixed;inset:0;background:linear-gradient(var(--bg),transparent 110px,transparent calc(100% - 110px),var(--bg))}}
+
+/* the browser on the MacBook's display (scenes.js, dive): tab bar, second tab, pointer */
+.desk{position:absolute;left:var(--sx);top:var(--sy);width:var(--sw);height:var(--sh);container-type:size;overflow:hidden;border-radius:1.1% / 1.6%;visibility:hidden;pointer-events:none;
+  --bar:0;--go:0;--tap:0;--leave:0;--tb:#1d1e22;--ta:#3a3b41;--ti:#f5f5f7}
+.lap{--turn:0}.lap.tabs .desk{visibility:visible}.lap.open.live.tabs .spill{opacity:calc(1 - var(--turn));transition:none}.lap.tabs .hint,.lap.tabs .ctl{visibility:hidden}
+.desk .new{position:absolute;inset:8.8% 0 0;transform:translateX(calc((1 - var(--turn)) * 100%));
+  background:radial-gradient(60% 80% at 10% 0%,rgba(31,60,255,.16),transparent),radial-gradient(50% 70% at 100% 60%,rgba(107,61,255,.12),transparent),var(--bg)}
+.desk .tabbar{position:absolute;left:0;right:0;top:0;height:8.9cqh;display:flex;align-items:center;gap:1cqw;padding:0 1.6cqw;background:var(--tb);transform:translateY(calc((var(--bar) - 1) * 102%))}
+.desk .tabbar i{width:1.5cqw;height:1.5cqw;border-radius:50%;background:#ff5f57;flex:none;margin-right:-.3cqw}.desk .tabbar i:nth-child(2){background:#febc2e}.desk .tabbar i:nth-child(3){background:#28c840;margin-right:1.4cqw}
+.desk .tab{position:relative;flex:1;height:6cqh;border-radius:1.2cqh;display:flex;align-items:center;justify-content:center;color:var(--ti);font-weight:600;font-size:max(2.9cqh,1.75cqw);white-space:nowrap;overflow:hidden}
+.desk .tab b{position:absolute;inset:0;background:var(--ta);border-radius:inherit;opacity:calc(1 - var(--turn))}.desk .tab+.tab b{opacity:var(--turn)}
+.desk .tab span{position:relative;opacity:calc(1 - var(--turn) * .45)}.desk .tab+.tab span{opacity:calc(.55 + var(--turn) * .45)}
+.desk .pointer{position:absolute;width:3cqw;left:calc(50cqw + var(--go) * 24cqw);top:calc(58cqh - var(--go) * 54cqh);transform:scale(calc(1 - var(--tap) * .2));transform-origin:20% 10%;opacity:calc(min(1,var(--go) * 6) * (1 - var(--leave)))}
+@media (prefers-color-scheme:light){.desk{--tb:#dfe0e4;--ta:#fff;--ti:#1c1c1e}.desk .new{background:radial-gradient(60% 80% at 10% 0%,rgba(143,168,255,.16),transparent),var(--bg)}}
+.scenes [data-scene=skills]{z-index:6}

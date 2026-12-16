@@ -9,7 +9,7 @@
 <meta name="theme-color" content="#f3f2ee" media="(prefers-color-scheme: light)">
 <script src="lang.js?v=5"></script>
 <link rel="stylesheet" href="style.css?v=3">
-<link rel="stylesheet" href="home.css?v=15">
+<link rel="stylesheet" href="home.css?v=16">
 <link rel="stylesheet" href="light.css?v=9">
 </head>
 <body>
@@ -28,6 +28,7 @@
     <img class="first" src="reel/laptop/f00.webp?v=4" width="1600" height="1040" alt="" fetchpriority="high">
     <canvas class="shot"></canvas><div class="spill" aria-hidden="true"><canvas class="sheen" width="960" height="360" aria-hidden="true"></canvas></div>
     <video src="reel/showreel-2023.mp4" muted playsinline loop preload="none" data-i18n-label="srVideo" aria-label="Showreel 2023 von Michel Dahms"></video>
+    <div class="desk" aria-hidden="true"><div class="new"></div><div class="tabbar"><i></i><i></i><i></i><div class="tab"><b></b><span></span></div><div class="tab"><b></b><span></span></div></div><svg class="pointer" viewBox="0 0 24 24"><path d="M5 2.5v16.2l4.2-3.9 2.7 6.2 2.7-1.2-2.7-6h5.8z" fill="#000" stroke="#fff" stroke-width="1.4" stroke-linejoin="round"/></svg></div>
     <span class="hint" aria-hidden="true"></span>
     <div class="ctl">
       <button type="button" class="play" aria-label="Abspielen"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="i-play" d="M7.5 4.6v14.8a1 1 0 0 0 1.5.86l12-7.4a1 1 0 0 0 0-1.72l-12-7.4a1 1 0 0 0-1.5.86z"/><path class="i-pause" d="M7 4h3a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1zm7 0h3a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-3a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1z"/></svg></button>
@@ -182,7 +183,7 @@ window.applyLang && applyLang();
     const vis = rail.clientWidth / rail.scrollWidth;
     bar.style.width = (vis * 100) + '%'; bar.style.transform = `translateX(${f * (1 / vis - 1) * 100}%)`;
   };
-  rail.addEventListener('scroll', prog, {passive: true}); addEventListener('resize', prog); prog();
+  rail.addEventListener('scroll', prog, {passive: true}); 'ResizeObserver' in window ? new ResizeObserver(prog).observe(rail) : addEventListener('resize', prog); prog();
   let down = false, x0 = 0, s0 = 0, moved = 0;
   rail.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse') return; down = true; moved = 0; x0 = e.clientX; s0 = rail.scrollLeft; });
   addEventListener('pointermove', e => { if (!down) return; moved = Math.abs(e.clientX - x0); if (moved > 4) rail.classList.add('drag'); rail.scrollLeft = s0 - (e.clientX - x0); });
@@ -250,9 +251,10 @@ window.applyLang && applyLang();
     size(); addEventListener('resize', size);
     new IntersectionObserver(e => on = e[0].isIntersecting).observe(cv);
     const hi = getComputedStyle(document.documentElement).getPropertyValue('--hi').trim() || '#5e9eff', dark = matchMedia('(prefers-color-scheme: dark)');
+    let odd = false;
     const frame = now => {
-      const t = (now - t0) / 1000;
-      if (on && !(window.scenes && scenes.off('skills')) || still) {
+      const t = (now - t0) / 1000; odd = !odd;
+      if (on && !(odd && window.scenes && scenes.diving && scenes.diving()) && !(window.scenes && scenes.off('skills')) || still) {
         g.clearRect(0, 0, W, H);
         const m = still ? 1 : (1 - Math.cos(t * .5)) / 2, mm = m * m * (3 - 2 * m);
         const ay = t * .45, ax = -.45 + Math.sin(t * .3) * .15, cy = Math.cos(ay), sy = Math.sin(ay), cx = Math.cos(ax), sx = Math.sin(ax);
@@ -342,7 +344,7 @@ window.applyLang && applyLang();
   document.querySelectorAll('.reveal').forEach(el => still ? el.classList.add('in') : io.observe(el));
 })();
 </script>
-<script src="scenes.js?v=2"></script>
-<script src="reel.js?v=5"></script>
+<script src="scenes.js?v=3"></script>
+<script src="reel.js?v=6"></script>
 </body>
 </html>

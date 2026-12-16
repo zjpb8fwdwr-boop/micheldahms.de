@@ -114,6 +114,7 @@
         if (amt === 1) ask(3400);
       }
       around(); draw(); fit();
+      if (window.scenes && scenes.follow) scenes.follow();
       if (cur !== goal || rolling || amt !== to) wake();
     };
     const wake = () => { if (!raf) { if (performance.now() - last > 100) last = performance.now() - 16; raf = requestAnimationFrame(tick); } };
@@ -129,7 +130,7 @@
     const state = () => {
       lap.classList.toggle('open', open());
       if (cur > O * .4 && v.preload !== 'auto') v.preload = 'auto';
-      const seen = vis && !(window.scenes && scenes.off('showreel'));
+      const seen = vis && !(window.scenes && (scenes.off('showreel') || scenes.covered && scenes.covered()));
       if (open() && seen && v.paused && !stopped) {
         if (!started) { started = true; v.currentTime = 20; }   // starts on the very picture that is rendered on the display
         v.play().catch(() => {});
