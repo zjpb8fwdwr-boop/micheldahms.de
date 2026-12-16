@@ -284,9 +284,10 @@ window.applyLang && applyLang();
     let want = still ? N - 1 : 0, shown = -1, loaded = false, ready = 0, seen = false, played = false;
     const src = n => `pasapas/seq/f${String(n).padStart(2, '0')}.webp`;
     const draw = () => {
-      const im = img[want]; if (!im || !im.naturalWidth || shown === want) return;
+      let k = -1; for (let n = 0; n < N; n++) if (img[n] && img[n].naturalWidth && (k < 0 || Math.abs(n - want) < Math.abs(k - want))) k = n;   // the nearest one that is here
+      const im = img[k]; if (!im || shown === k) return;
       if (cv.width !== im.naturalWidth) { cv.width = im.naturalWidth; cv.height = im.naturalHeight; }
-      g.clearRect(0, 0, cv.width, cv.height); g.drawImage(im, 0, 0); shown = want;
+      g.clearRect(0, 0, cv.width, cv.height); g.drawImage(im, 0, 0); shown = k;
     };
     const play = () => {
       if (played || !seen || ready < N) return; played = true;
@@ -296,9 +297,9 @@ window.applyLang && applyLang();
     };
     const load = () => {
       if (loaded) return; loaded = true;
-      const order = [want, ...Array.from({length: N}, (_, n) => n).filter(n => n !== want)];
+      const all = [...Array(N).keys()], order = [...new Set([want, 0, N - 1, ...all.filter(n => n % 6 === 0), ...all])];
       order.forEach(n => { const im = new Image(); im.decoding = 'async';
-        im.src = src(n); im.decode().catch(() => {}).then(() => { img[n] = im; ready++; if (n === want) draw(); if (touch && !still) play(); }); });
+        im.src = src(n); im.decode().catch(() => {}).then(() => { img[n] = im; ready++; draw(); if (touch && !still) play(); }); });
     };
     const onScroll = () => {
       if (still || touch) return;
