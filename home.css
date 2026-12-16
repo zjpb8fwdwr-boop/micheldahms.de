@@ -185,11 +185,11 @@ main.home{max-width:1120px;padding:0 0 80px}
 /* the rendered laptop (1600x1040 frames); the video sits on the display's rectangle of the last frame */
 .lap{position:relative;width:var(--w);aspect-ratio:1600/1040}
 .lap canvas{position:absolute;inset:0;width:100%;height:100%}
-/* the reel's reflection: shows only where the rendered display light falls, fades in once the video runs */
-.spill{position:absolute;inset:0;overflow:hidden;mix-blend-mode:screen;opacity:0;transition:opacity .5s ease;pointer-events:none;
+/* the reel's reflection: light added on top, black (nothing) except where keys and aluminium mirror the display (reel.js) */
+.spill{position:absolute;inset:0;overflow:hidden;opacity:0;transition:opacity .6s ease;pointer-events:none;
   -webkit-mask-image:linear-gradient(#000 93%,transparent);mask-image:linear-gradient(#000 93%,transparent)}
-.lap.open .spill{opacity:.8}
-.spill canvas{transform-origin:0 0;-webkit-mask:url(reel/laptop/light.webp) 0 0/100% 100% no-repeat;mask:url(reel/laptop/light.webp) 0 0/100% 100% no-repeat}
+.lap.open.live .spill{opacity:1}
+.lap .sheen{inset:auto;left:20%;top:56.9231%;width:60%;height:34.6154%;transform-origin:-33.3333% -164.4444%}   /* 320,592 960x360 of 1600x1040 */
 .lap .first{position:absolute;inset:0;width:100%;height:100%;animation:appear .7s ease both}
 .lap.drawn .first{visibility:hidden}
 @keyframes appear{from{opacity:0}}
@@ -197,27 +197,30 @@ main.home{max-width:1120px;padding:0 0 80px}
 /* until the video really runs, the picture rendered on the display stays visible */
 .lap video{object-fit:contain;background:#000;border-radius:1.1% / 1.6%;opacity:0;transition:opacity .4s ease}
 .lap.open.live video{opacity:1}
-/* its controls: inside the display, in the black bar under the wide picture */
-.ctl{container-type:inline-size;display:flex;align-items:flex-end;opacity:0;visibility:hidden;transition:opacity .4s ease,visibility .4s;cursor:pointer}
-.lap.open .ctl{opacity:1;visibility:visible}
-.ctl>*{--b:clamp(38px,6.6cqw,64px);position:relative;flex:none;bottom:max(4px,calc((10.3cqw - var(--b)) / 2));height:var(--b)}
-.ctl button{display:flex;align-items:center;justify-content:center;gap:.5em;min-width:var(--b);padding:0;border:0;border-radius:99px;cursor:pointer;
-  color:#fff;background:rgba(60,60,66,.62);box-shadow:inset 0 0 0 1px rgba(255,255,255,.16),inset 0 1px 0 rgba(255,255,255,.22);
-  -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);font:inherit;font-weight:700;font-size:clamp(13px,1.9cqw,18px);
-  transition:background .2s ease,transform .2s ease}
-.ctl button:hover{background:rgba(96,96,104,.75)}.ctl button:active{transform:scale(.94)}
-.ctl svg{width:calc(var(--b) * .46);height:calc(var(--b) * .46);fill:currentColor;flex:none}
-.ctl .play{margin-left:2.4cqw}.ctl .snd{margin-right:2.4cqw}
+/* its controls: large, in the middle of the display, only while asked for (reel.js) or paused */
+.ctl{container-type:size;display:flex;align-items:center;justify-content:center;visibility:hidden;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.lap.open .ctl{visibility:visible}
+.ctl::before{content:"";position:absolute;left:0;right:0;top:15.77%;bottom:15.77%;background:rgba(0,0,0,.34)}
+.ctl::before,.ctl>*{opacity:0;transition:opacity .35s ease,transform .45s cubic-bezier(.2,.9,.3,1.2)}
+.ctl>*{--b:clamp(58px,9cqw,84px);pointer-events:none}
+.ctl button{position:relative;display:flex;align-items:center;justify-content:center;gap:.5em;flex:none;height:var(--b);min-width:var(--b);margin:0 1.3cqw;padding:0;border:0;
+  border-radius:99px;cursor:pointer;color:#fff;background:rgba(40,40,46,.55);box-shadow:inset 0 0 0 1px rgba(255,255,255,.18),inset 0 1px 0 rgba(255,255,255,.28);
+  -webkit-backdrop-filter:blur(18px) saturate(1.5);backdrop-filter:blur(18px) saturate(1.5);font:inherit;font-weight:700;font-size:clamp(15px,2cqw,19px);transform:scale(.86)}
+.ctl button:hover{background:rgba(84,84,92,.62)}
+.lap.asked .ctl::before,.lap.paused.live .ctl::before,.lap.asked .ctl>*,.lap.paused.live .ctl>*{opacity:1;pointer-events:auto}
+.lap.asked .ctl button,.lap.paused.live .ctl button{transform:none}
+.lap.asked .ctl button:active,.lap.paused.live .ctl button:active{transform:scale(.94)}
+.ctl svg{width:calc(var(--b) * .42);height:calc(var(--b) * .42);fill:currentColor;flex:none}
 .lap:not(.heard) .snd{padding:0 calc(var(--b) * .34)}.lap.heard .snd span{display:none}
 .i-on,.i-off{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
 .lap:not(.paused) .i-play,.lap.paused .i-pause,.lap.muted .i-on,.lap:not(.muted) .i-off{display:none}
-.ctl .seek{flex:1 1 0;min-width:0;margin:0 2cqw;background:none;cursor:pointer;
+.ctl .seek{position:absolute;left:4cqw;right:4cqw;bottom:calc(7.9cqh - 15px);width:92cqw;height:30px;margin:0;background:none;cursor:pointer;
   -webkit-appearance:none;appearance:none;--p:0%}
+@container (max-width:420px){.ctl .snd span{display:none}.lap .ctl .snd{padding:0}.ctl button{margin:0 9px}}
 .seek::-webkit-slider-runnable-track{height:6px;border-radius:6px;background:linear-gradient(90deg,#fff var(--p),rgba(255,255,255,.26) var(--p))}
 .seek::-moz-range-track{height:6px;border-radius:6px;background:linear-gradient(90deg,#fff var(--p),rgba(255,255,255,.26) var(--p))}
 .seek::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;margin-top:-6px;border-radius:50%;background:#fff;box-shadow:0 1px 5px rgba(0,0,0,.5)}
 .seek::-moz-range-thumb{width:18px;height:18px;border:0;border-radius:50%;background:#fff;box-shadow:0 1px 5px rgba(0,0,0,.5)}
-@container (max-width:420px){.ctl .snd span{display:none}.lap .ctl .snd{padding:0}}
 
 /* contact */
 .cta{margin-top:90px;text-align:center;padding:clamp(36px,7vw,70px) 24px;border-radius:36px}

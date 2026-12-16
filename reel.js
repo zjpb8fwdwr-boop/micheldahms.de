@@ -5,7 +5,7 @@
   const lap = document.querySelector('.lap'); if (!lap) return;
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches, touch = matchMedia('(max-width: 760px), (pointer: coarse)').matches;
   const $ = q => lap.querySelector(q), pin = lap.closest('.showreel'), ver = lap.dataset.v;
-  const v = $('video'), cv = $('.shot'), g = cv.getContext('2d'), sp = $('.spill canvas'), sg = sp.getContext('2d');
+  const v = $('video'), cv = $('.shot'), g = cv.getContext('2d'), sp = $('.sheen');
   const say = (key, de) => (window.t && window.t(key)) || de;
 
   const get = (url, tries = 3) => fetch(url).then(r => { if (!r.ok) throw r.status; return r; })   // a dropped connection: once more
@@ -37,7 +37,7 @@
     };
     let loading = false;
     const load = () => {
-      if (loading) return; loading = true;
+      if (loading) return; loading = true; glow().catch(() => {});
       const all = [...Array(N).keys()], order = touch ? all
         : [...new Set([Math.round(cur), 0, O, N - 1, ...all.filter(anchor), ...all.filter(n => n % 4 === 0), ...all.filter(n => n % 2 === 0), ...all])];
       const next = () => {
@@ -94,23 +94,54 @@
     };
     v.addEventListener('playing', () => { lap.classList.add('live'); mirror(); });
 
-    // the same video once more, upside down and tiny (so it comes out soft), through the rendered light mask
+    // ---- its reflection: rendered once per field of the display (8 x 4) is what keys and aluminium really mirror of it,
+    // sharp where the material is smooth and blurred where it is rough. Here every field gets the colour the video has there.
+    const FRAG = `#version 300 es
+precision highp float; uniform float LOD; uniform sampler2D sheen, fields, film; in vec2 at; out vec4 o;
+void main() {
+  vec3 light = vec3(0.); vec2 cell = clamp(at, vec2(.0022, .0056), vec2(.9978, .9944));
+  for (int j = 0; j < 4; j++) for (int i = 0; i < 8; i++) {
+    float share = texture(fields, (cell + vec2(i, j)) / vec2(8., 4.)).r;
+    light += share * share * pow(textureLod(film, (vec2(i, j) + .5) / vec2(8., 4.), LOD).rgb, vec3(2.2));
+  }
+  float s = texture(sheen, at).r; light *= pow(s, 2.7) * GAIN;
+  light = 1. - exp(-light); light = mix(light * 12.92, 1.055 * pow(light, vec3(1. / 2.4)) - .055, step(.0031308, light));
+  o = vec4(light, max(light.r, max(light.g, light.b)));   // light is added, nothing is covered
+}`;
+    let gl = null, paint = null;
+    const glow = async () => {
+      gl = sp.getContext('webgl2', {premultipliedAlpha: true, antialias: false}); if (!gl) return;
+      const pic = n => get(`reel/laptop/${n}.webp?v=${ver}`).then(r => r.blob()).then(b => createImageBitmap(b, {colorSpaceConversion: 'none'}).catch(() => createImageBitmap(b)));
+      const [sheen, fields] = await Promise.all([pic('sheen'), pic('sheen-fields')]);
+      const p = gl.createProgram(), sh = (t, src) => { const x = gl.createShader(t); gl.shaderSource(x, src); gl.compileShader(x); gl.attachShader(p, x); };
+      sh(gl.VERTEX_SHADER, `#version 300 es
+out vec2 at; void main() { vec2 q = vec2(gl_VertexID & 1, gl_VertexID >> 1) * 2.; at = vec2(q.x, 1. - q.y); gl_Position = vec4(q * 2. - 1., 0., 1.); }`);
+      sh(gl.FRAGMENT_SHADER, FRAG.replace('GAIN', '2.7')); gl.linkProgram(p);
+      if (!gl.getProgramParameter(p, gl.LINK_STATUS)) { gl = null; return; }
+      gl.useProgram(p); gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE);
+      const tex = (n, name, im) => {
+        gl.activeTexture(gl.TEXTURE0 + n); gl.bindTexture(gl.TEXTURE_2D, gl.createTexture()); gl.uniform1i(gl.getUniformLocation(p, name), n);
+        [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T].forEach(k => gl.texParameteri(gl.TEXTURE_2D, k, gl.CLAMP_TO_EDGE));
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, im ? gl.LINEAR : gl.LINEAR_MIPMAP_LINEAR);
+        if (im) gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, im);
+      };
+      tex(0, 'sheen', sheen); tex(1, 'fields', fields); tex(2, 'film');
+      const lod = gl.getUniformLocation(p, 'LOD'); gl.activeTexture(gl.TEXTURE2);
+      paint = () => {   // all at once, in the very callback of the new video frame, so the reflection never trails behind
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, v); gl.generateMipmap(gl.TEXTURE_2D);
+        gl.uniform1f(lod, Math.log2(v.videoWidth / 10)); gl.drawArrays(gl.TRIANGLES, 0, 3);
+      };
+      if (started) reflect();
+    };
+    sp.addEventListener('webglcontextlost', e => { e.preventDefault(); paint = null; });
+    const reflect = () => { try { if (paint && v.readyState > 1) paint(); } catch { paint = null; } };
     let mirroring = false;
-    const reflect = async () => {
-      try {
-        const b = await createImageBitmap(v, {resizeWidth: 64, resizeHeight: 29}), w = sp.width, h = sp.height, y0 = .56 * h, y1 = .97 * h;
-        sg.setTransform(1, 0, 0, -1, 0, y0 + y1); sg.drawImage(b, .16 * w, y0, .68 * w, y1 - y0); b.close();
-      } catch {}
-    };
-    const mirror = async () => {
-      if (mirroring) return; mirroring = true;
-      while (!v.paused) { await reflect(); await new Promise(r => setTimeout(r, 60)); }
-      mirroring = false;
-    };
+    const each = f => v.requestVideoFrameCallback ? v.requestVideoFrameCallback(f) : requestAnimationFrame(f);
+    const mirror = () => { if (mirroring) return; mirroring = true; const step = () => { if (v.paused) { mirroring = false; return; } reflect(); each(step); }; step(); };
     v.addEventListener('seeked', () => { if (v.paused && started) reflect(); });
 
     // ---- controls in the display
-    const play = $('.play'), snd = $('.snd'), seek = $('.seek');
+    const play = $('.play'), snd = $('.snd'), seek = $('.seek'), ctl = $('.ctl');
     let heard = false, held = false;
     const label = () => {
       lap.classList.toggle('paused', v.paused); lap.classList.toggle('muted', v.muted); lap.classList.toggle('heard', heard);
@@ -120,7 +151,18 @@
     ['play', 'pause', 'volumechange'].forEach(e => v.addEventListener(e, label)); label();
     const toggle = () => { stopped = !v.paused; stopped ? v.pause() : (started = true, v.play().catch(() => {})); };
     play.addEventListener('click', toggle);
-    $('.ctl').addEventListener('click', e => { if (e.target === e.currentTarget) toggle(); });   // the picture itself
+    // they come when asked for (pointer over the display, a tap, the keyboard) and leave again; while paused they stay
+    let gone = 0; const shownNow = () => lap.classList.contains('asked');
+    const hide = () => { clearTimeout(gone); lap.classList.remove('asked'); };
+    const ask = (ms = 2200) => { lap.classList.add('asked'); clearTimeout(gone); gone = setTimeout(() => held ? ask() : hide(), ms); };
+    ctl.addEventListener('pointermove', e => { if (e.pointerType === 'mouse') ask(); });
+    ctl.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse' && !held) hide(); });
+    ctl.addEventListener('focusin', e => { if (e.target.matches(':focus-visible')) ask(6000); });
+    let by = 'mouse'; ctl.addEventListener('pointerdown', e => { by = e.pointerType; });
+    ctl.addEventListener('click', e => {
+      if (e.target !== ctl) return ask();
+      if (by === 'mouse') { toggle(); ask(); } else shownNow() && !v.paused ? hide() : ask(3000);
+    });
     snd.addEventListener('click', () => {
       v.muted = !v.muted;
       if (!v.muted) {
