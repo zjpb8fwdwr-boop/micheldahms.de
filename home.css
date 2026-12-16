@@ -312,17 +312,19 @@ html .home .skill{box-shadow:inset 0 1px 0 var(--edge),0 8px 20px rgba(0,0,0,.07
 /* phones: the soft light runs out before the browser's own bars */
 @media (pointer:coarse){.field::after{content:"";position:fixed;inset:0;background:linear-gradient(var(--bg),transparent 110px,transparent calc(100% - 110px),var(--bg))}}
 
-/* the browser on the MacBook's display (scenes.js, dive): tab bar, second tab, pointer */
+/* Command-Tab on the MacBook's display (scenes.js, dive): the app switcher, then the window of the next scene */
+.lap{--open:0}
 .desk{position:absolute;left:var(--sx);top:var(--sy);width:var(--sw);height:var(--sh);container-type:size;overflow:hidden;border-radius:1.1% / 1.6%;visibility:hidden;pointer-events:none;
-  --bar:0;--go:0;--tap:0;--leave:0;--tb:#1d1e22;--ta:#3a3b41;--ti:#f5f5f7}
-.lap{--turn:0}.lap.tabs .desk{visibility:visible}.lap.open.live.tabs .spill{opacity:calc(1 - var(--turn));transition:none}.lap.tabs .hint,.lap.tabs .ctl{visibility:hidden}
-.desk .new{position:absolute;inset:8.8% 0 0;transform:translateX(calc((1 - var(--turn)) * 100%));
-  background:radial-gradient(60% 80% at 10% 0%,rgba(31,60,255,.16),transparent),radial-gradient(50% 70% at 100% 60%,rgba(107,61,255,.12),transparent),var(--bg)}
-.desk .tabbar{position:absolute;left:0;right:0;top:0;height:8.9cqh;display:flex;align-items:center;gap:1cqw;padding:0 1.6cqw;background:var(--tb);transform:translateY(calc((var(--bar) - 1) * 102%))}
-.desk .tabbar i{width:1.5cqw;height:1.5cqw;border-radius:50%;background:#ff5f57;flex:none;margin-right:-.3cqw}.desk .tabbar i:nth-child(2){background:#febc2e}.desk .tabbar i:nth-child(3){background:#28c840;margin-right:1.4cqw}
-.desk .tab{position:relative;flex:1;height:6cqh;border-radius:1.2cqh;display:flex;align-items:center;justify-content:center;color:var(--ti);font-weight:600;font-size:max(2.9cqh,1.75cqw);white-space:nowrap;overflow:hidden}
-.desk .tab b{position:absolute;inset:0;background:var(--ta);border-radius:inherit;opacity:calc(1 - var(--turn))}.desk .tab+.tab b{opacity:var(--turn)}
-.desk .tab span{position:relative;opacity:calc(1 - var(--turn) * .45)}.desk .tab+.tab span{opacity:calc(.55 + var(--turn) * .45)}
-.desk .pointer{position:absolute;width:3cqw;left:calc(50cqw + var(--go) * 24cqw);top:calc(58cqh - var(--go) * 54cqh);transform:scale(calc(1 - var(--tap) * .2));transform-origin:20% 10%;opacity:calc(min(1,var(--go) * 6) * (1 - var(--leave)))}
-@media (prefers-color-scheme:light){.desk{--tb:#dfe0e4;--ta:#fff;--ti:#1c1c1e}.desk .new{background:radial-gradient(60% 80% at 10% 0%,rgba(143,168,255,.16),transparent),var(--bg)}}
+  --hud:0;--pick:0;--hb:rgba(44,45,51,.93);--hs:rgba(255,255,255,.17);--ht:#f5f5f7;--tb:#25262b;background:rgba(0,0,0,calc(var(--open) * .45))}
+.lap.switching .desk{visibility:visible}.lap.switching .hint,.lap.switching .ctl{visibility:hidden}
+.lap.open.live.switching .spill{opacity:calc(1 - var(--open) * .85);transition:none}
+.win{position:absolute;inset:5.5% 5%;border-radius:1.6cqw;opacity:calc(var(--open) * 2.2);transform:scale(calc(.88 + .12 * var(--open)));box-shadow:0 2.4cqw 6cqw rgba(0,0,0,.6),0 0 0 .12cqw rgba(255,255,255,.2);
+  background:linear-gradient(var(--tb) 6.3cqh,transparent 0),radial-gradient(60% 80% at 10% 0%,rgba(31,60,255,.16),transparent),radial-gradient(50% 70% at 100% 60%,rgba(107,61,255,.12),transparent),var(--bg)}
+.win i{position:absolute;top:2.2cqh;left:1.7cqw;width:1.25cqw;height:1.25cqw;border-radius:50%;background:#ff5f57}.win i:nth-child(2){left:3.6cqw;background:#febc2e}.win i:nth-child(3){left:5.5cqw;background:#28c840}
+.hud{--i:13cqw;--g:1.5cqw;position:absolute;left:50%;top:50%;display:flex;gap:var(--g);padding:2.4cqw 2.4cqw 5.4cqw;border-radius:3.4cqw;background:var(--hb);box-shadow:0 2cqw 5cqw rgba(0,0,0,.45),inset 0 0 0 .1cqw rgba(255,255,255,.16);
+  opacity:var(--hud);transform:translate(-50%,-50%) scale(calc(.95 + .05 * var(--hud)))}
+.hud>b{position:absolute;left:1.5cqw;top:1.5cqw;width:calc(var(--i) + 1.8cqw);height:calc(var(--i) + 1.8cqw);border-radius:3.1cqw;background:var(--hs);transform:translateX(calc(var(--pick) * (var(--i) + var(--g))))}
+.task{position:relative;width:var(--i);height:var(--i)}.task svg,.task img{display:block;width:100%;height:100%;border-radius:22.6%}
+.task em{position:absolute;left:50%;top:calc(100% + 1.15cqw);transform:translateX(-50%);font-style:normal;font-weight:600;font-size:2.05cqw;line-height:1.2;white-space:nowrap;color:var(--ht);opacity:calc(1 - var(--pick))}.task+.task em{opacity:var(--pick)}
+@media (prefers-color-scheme:light){.desk{--hb:rgba(238,238,242,.94);--hs:rgba(0,0,0,.13);--ht:#1c1c1e;--tb:#e6e6ea}.win{background:linear-gradient(var(--tb) 6.3cqh,transparent 0),radial-gradient(60% 80% at 10% 0%,rgba(143,168,255,.16),transparent),var(--bg)}}
 .scenes [data-scene=skills]{z-index:6}

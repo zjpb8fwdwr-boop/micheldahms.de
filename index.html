@@ -9,7 +9,7 @@
 <meta name="theme-color" content="#f3f2ee" media="(prefers-color-scheme: light)">
 <script src="lang.js?v=5"></script>
 <link rel="stylesheet" href="style.css?v=3">
-<link rel="stylesheet" href="home.css?v=16">
+<link rel="stylesheet" href="home.css?v=17">
 <link rel="stylesheet" href="light.css?v=9">
 </head>
 <body>
@@ -28,7 +28,15 @@
     <img class="first" src="reel/laptop/f00.webp?v=4" width="1600" height="1040" alt="" fetchpriority="high">
     <canvas class="shot"></canvas><div class="spill" aria-hidden="true"><canvas class="sheen" width="960" height="360" aria-hidden="true"></canvas></div>
     <video src="reel/showreel-2023.mp4" muted playsinline loop preload="none" data-i18n-label="srVideo" aria-label="Showreel 2023 von Michel Dahms"></video>
-    <div class="desk" aria-hidden="true"><div class="new"></div><div class="tabbar"><i></i><i></i><i></i><div class="tab"><b></b><span></span></div><div class="tab"><b></b><span></span></div></div><svg class="pointer" viewBox="0 0 24 24"><path d="M5 2.5v16.2l4.2-3.9 2.7 6.2 2.7-1.2-2.7-6h5.8z" fill="#000" stroke="#fff" stroke-width="1.4" stroke-linejoin="round"/></svg></div>
+    <div class="desk" aria-hidden="true">
+      <div class="win"><i></i><i></i><i></i></div>
+      <div class="hud"><b></b>
+        <div class="task"><svg viewBox="0 0 64 64"><defs><linearGradient id="a1" x2="0" y2="1"><stop stop-color="#7b5cff"/><stop offset="1" stop-color="#2a1377"/></linearGradient><linearGradient id="a2" x2="0" y2="1"><stop stop-color="#23b5c9"/><stop offset="1" stop-color="#0b4c74"/></linearGradient><linearGradient id="a3" x2="0" y2="1"><stop stop-color="#ffe94a"/><stop offset="1" stop-color="#f0c800"/></linearGradient></defs><rect width="64" height="64" rx="14.5" fill="url(#a1)"/><path d="M25 19.5v25a1.8 1.8 0 0 0 2.7 1.6l20-12.5a1.8 1.8 0 0 0 0-3.1l-20-12.5a1.8 1.8 0 0 0-2.7 1.5z" fill="#fff"/></svg><em></em></div>
+        <div class="task"><svg viewBox="0 0 64 64"><rect width="64" height="64" rx="14.5" fill="url(#a2)"/><g fill="#fff"><rect x="12" y="17" width="22" height="8" rx="2.6"/><rect x="37" y="17" width="15" height="8" rx="2.6" opacity=".6"/><rect x="18" y="28.5" width="28" height="8" rx="2.6" opacity=".8"/><rect x="12" y="40" width="14" height="8" rx="2.6" opacity=".6"/><rect x="29" y="40" width="20" height="8" rx="2.6"/></g></svg><em></em></div>
+        <div class="task"><img src="pasapas/icon.png" alt=""></div>
+        <div class="task"><svg viewBox="0 0 64 64"><rect width="64" height="64" rx="14.5" fill="url(#a3)"/><g fill="none" stroke="#1c1c1e" stroke-width="3.6" stroke-linejoin="round" stroke-linecap="round"><rect x="13" y="19" width="38" height="27" rx="5"/><path d="M15 22.5l17 13 17-13"/></g></svg></div>
+      </div>
+    </div>
     <span class="hint" aria-hidden="true"></span>
     <div class="ctl">
       <button type="button" class="play" aria-label="Abspielen"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="i-play" d="M7.5 4.6v14.8a1 1 0 0 0 1.5.86l12-7.4a1 1 0 0 0 0-1.72l-12-7.4a1 1 0 0 0-1.5.86z"/><path class="i-pause" d="M7 4h3a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1zm7 0h3a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-3a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1z"/></svg></button>
@@ -344,7 +352,7 @@ window.applyLang && applyLang();
   document.querySelectorAll('.reveal').forEach(el => still ? el.classList.add('in') : io.observe(el));
 })();
 </script>
-<script src="scenes.js?v=3"></script>
+<script src="scenes.js?v=4"></script>
 <script src="reel.js?v=6"></script>
 </body>
 </html>
