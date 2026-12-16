@@ -26,7 +26,7 @@
     let amt = 0, from = 0, to = 0, since = 0, F = N - 1, nearY = 0;
     const size = () => {
       const w = Math.min(innerWidth * (touch ? .97 : .94), innerHeight * .88 * 1.5233), k = move.rects.findIndex(r => r[2] / 100 * lap.clientWidth >= w);
-      F = k < 0 ? move.frames - 1 : O + k; return w;
+      F = k < 0 || !touch ? move.frames - 1 : O + k; return w;   // mouse: the camera is there already
     };
     size();
     const pos = () => cur + (F - cur) * amt;
@@ -128,12 +128,24 @@
       out(sg, 1, 2); out(s2, 3, 3); lap.classList.add('hazy');   // a little, then a lot
     };
     const haze = () => { lap.classList.remove('hazy'); clearTimeout(later); if (open()) later = setTimeout(blur, 160); };
+    // ---- standing still, a picture with twice the pixels fades in over the last frame of the move
+    let sharp = null, wanted = false;
+    const crisp = () => {
+      const at = touch ? O : N - 1, rests = shown === at && Math.round(pos()) === at && (amt === to || !touch) && cur === goal;
+      if (rests && !wanted && lap.clientWidth * devicePixelRatio > 1700) {
+        wanted = true; const im = new Image(); im.src = `reel/laptop/x${at}.webp?v=${ver}`; im.alt = ''; im.className = 'sharp';
+        im.decode().then(() => { cv.after(im); sharp = im; requestAnimationFrame(() => requestAnimationFrame(crisp)); }).catch(() => {});
+      }
+      lap.classList.toggle('crisp', !!sharp && rests);
+    };
     const tick = now => {
       raf = 0; const dt = Math.min(50, now - last); last = now;
       if (rolling) {   // touch: 30 frames a second, waiting for a frame that is not there yet instead of skipping it
         if (rush) cur = Math.min(O, cur + dt * .1);   // somebody is already scrolling on
         else if (maps.has(Math.min(O, Math.floor(cur) + 1))) cur = Math.min(O, cur + dt * .03);
         goal = O; if (cur >= O) { rolling = false; rest(); }
+      } else if (window.scenes && scenes.on) {   // the lid opens by itself, then the camera goes in slowly; on the way back both hurry
+        if (!(scenes.diving && scenes.diving())) cur += clamp((goal - cur) * (1 - Math.exp(-dt / (goal > cur ? 190 : 70))), -dt * .13, dt * (rush && cur < O ? .12 : .032 + .034 * clamp((O + 1 - cur) / 9, 0, 1)));
       } else cur += clamp((goal - cur) * (1 - Math.exp(-dt / 70)), -dt * .12, dt * .075);   // the wheel comes in steps, the camera glides
       if (Math.abs(goal - cur) < .02) cur = goal;
       if (amt !== to) {
@@ -142,7 +154,8 @@
       }
       around(); draw(); fit();
       if (window.scenes && scenes.follow) scenes.follow();
-      if (cur !== goal || rolling || amt !== to) wake();
+      crisp();
+      if ((cur !== goal || rolling || amt !== to) && !(cur !== goal && !rolling && amt === to && window.scenes && scenes.diving && scenes.diving())) wake();
     };
     const wake = () => { if (!raf) { if (performance.now() - last > 100) last = performance.now() - 16; raf = requestAnimationFrame(tick); } };
     const scrub = () => {
@@ -293,7 +306,7 @@ out vec2 at; void main() { vec2 q = vec2(gl_VertexID & 1, gl_VertexID >> 1) * 2.
     const early = () => { if (!navigator.connection?.saveData) (window.requestIdleCallback || setTimeout)(load); };
     document.readyState === 'complete' ? early() : addEventListener('load', early);
     let rolled = still;
-    if (window.scenes) { scenes.ready = open; scenes.hurry = () => { if (touch && !open()) { rolled = rush = true; if (!rolling && cur < O) rolling = true; } load(); wake(); }; }
+    if (window.scenes) { scenes.ready = open; scenes.hurry = () => { if (touch && !open()) { rolled = rush = true; if (!rolling && cur < O) rolling = true; } rush = true; load(); wake(); }; }
     const roll = () => { if (touch && vis && !rolled && (!window.scenes || scenes.came('showreel') > .7)) { rolled = rolling = true; wake(); } };
     if (touch) addEventListener('scroll', roll, {passive: true});
     new IntersectionObserver(e => {
@@ -301,7 +314,7 @@ out vec2 at; void main() { vec2 q = vec2(gl_VertexID & 1, gl_VertexID >> 1) * 2.
       roll(); state(); scrub();
     }, {threshold: touch ? .5 : .2}).observe(lap);
     if (!touch) addEventListener('scroll', scrub, {passive: true});
-    addEventListener('scene', () => { state(); if (window.scenes && scenes.off('showreel')) go(false); });
+    addEventListener('scene', () => { state(); wake(); if (window.scenes && scenes.off('showreel')) go(false); });
     scrub();
   }).catch(() => {});
 })();

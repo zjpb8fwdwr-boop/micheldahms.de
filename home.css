@@ -39,11 +39,10 @@ main.home{max-width:1120px;padding:0 0 80px}
 .skill{flex:0 0 clamp(240px,72vw,300px);scroll-snap-align:start;border-radius:28px;overflow:hidden;padding:0;
   transition:transform .5s cubic-bezier(.2,.9,.25,1)}
 .skill:hover{transform:translateY(-6px) rotate(-.4deg)}
-.stage{height:190px;position:relative;overflow:hidden;border-bottom:1px solid var(--edge-soft);
+.stage{height:clamp(190px,27vh,250px);position:relative;overflow:hidden;border-bottom:1px solid var(--edge-soft);
   background:radial-gradient(120% 90% at 30% 0%,rgba(255,255,255,.10),transparent 60%)}
-.skill .txt{padding:18px 20px 22px}
-.skill strong{display:block;font-size:20px;margin:8px 0 4px;letter-spacing:-.01em}
-.skill span{color:var(--muted);font-size:15px;line-height:1.45}
+.skill .txt{padding:18px 22px 20px}
+.skill strong{display:block;font-size:20px;line-height:1.25;letter-spacing:-.01em}
 .progress{height:3px;margin:0 var(--gut);border-radius:3px;background:var(--edge-soft);overflow:hidden}
 .progress i{display:block;height:100%;width:20%;border-radius:3px;background:var(--ink);opacity:.8;transform-origin:left}
 
@@ -317,8 +316,9 @@ html .home .skill{box-shadow:inset 0 1px 0 var(--edge),0 8px 20px rgba(0,0,0,.07
 .scenes .hold{display:block}.hold.on{opacity:1;transition-duration:.2s}.hold i{position:absolute;inset:0;border-radius:3px;background:var(--ink);transform:translateX(calc((var(--p) - 1) * 100%));transition:transform .12s linear}
 .lap{--open:0;--sharp:1;--soft1:0;--soft2:0}
 /* sharp, a little soft, very soft: their shares always add up to one, so nothing darkens or shines through in between */
-.pics{position:absolute;inset:0}.lap.switching .pics{isolation:isolate}.lap .soft{opacity:0;visibility:hidden;mix-blend-mode:plus-lighter}.lap.switching.hazy .soft{visibility:visible}
-.lap.switching.hazy .soft1{opacity:var(--soft1)}.lap.switching.hazy .soft2{opacity:var(--soft2)}
+.pics{position:absolute;inset:0}.lap .sharp{position:absolute;inset:0;width:100%;height:100%;opacity:0}.lap.crisp .sharp{opacity:1;transition:opacity .45s ease}
+.lap.crisp.switching.hazy .sharp{opacity:var(--sharp);transition:none}.lap.switching .pics{isolation:isolate}.lap .soft{opacity:0;visibility:hidden;mix-blend-mode:plus-lighter}.lap.switching.hazy .soft{visibility:visible}
+.lap.crisp.switching.hazy .shot{opacity:0}.lap.switching.hazy .soft1{opacity:var(--soft1)}.lap.switching.hazy .soft2{opacity:var(--soft2)}
 .lap.switching.hazy .shot,.lap.switching.hazy::after{opacity:var(--sharp);transition:none}
 .desk{position:absolute;left:var(--sx);top:var(--sy);width:var(--sw);height:var(--sh);container-type:size;overflow:hidden;border-radius:1.1% / 1.6%;visibility:hidden;pointer-events:none;
   --hud:0;--pick:0;--hb:rgba(44,45,51,.93);--hs:rgba(255,255,255,.17);--ht:#f5f5f7;}
