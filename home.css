@@ -321,14 +321,20 @@ html .home .skill{box-shadow:inset 0 1px 0 var(--edge),0 8px 20px rgba(0,0,0,.07
 .lap.crisp.switching.hazy .shot{opacity:0}.lap.switching.hazy .soft1{opacity:var(--soft1)}.lap.switching.hazy .soft2{opacity:var(--soft2)}
 .lap.switching.hazy .shot,.lap.switching.hazy::after{opacity:var(--sharp);transition:none}
 .desk{position:absolute;left:var(--sx);top:var(--sy);width:var(--sw);height:var(--sh);container-type:size;overflow:hidden;border-radius:1.1% / 1.6%;visibility:hidden;pointer-events:none;
-  --hud:0;--pick:0;--hb:rgba(44,45,51,.93);--hs:rgba(255,255,255,.17);--ht:#f5f5f7;}
+  --hud:0;--pick:0;--hb:rgba(44,45,51,.97);--hs:rgba(255,255,255,.17);--ht:#f5f5f7;--hr:rgba(255,255,255,.16);--hl:rgba(255,255,255,.22)}
 .lap.switching .desk{visibility:visible}.lap.switching .hint,.lap.switching .ctl{visibility:hidden}
 .lap.open.live.switching .spill{opacity:calc(1 - var(--open) * .85);transition:none}
 .win{position:absolute;inset:0;opacity:var(--open);background:radial-gradient(60% 80% at 10% 0%,rgba(31,60,255,.16),transparent),radial-gradient(50% 70% at 100% 60%,rgba(107,61,255,.12),transparent),var(--bg)}
-.hud{--i:13cqw;--g:1.5cqw;position:absolute;left:50%;top:50%;display:flex;gap:var(--g);padding:2.4cqw 2.4cqw 5.4cqw;border-radius:3.4cqw;background:var(--hb);box-shadow:0 2cqw 5cqw rgba(0,0,0,.45),inset 0 0 0 .1cqw rgba(255,255,255,.16);
-  opacity:var(--hud);transform:translate(-50%,-50%) scale(calc(.95 + .05 * var(--hud)))}
-.hud>b{position:absolute;left:1.5cqw;top:1.5cqw;width:calc(var(--i) + 1.8cqw);height:calc(var(--i) + 1.8cqw);border-radius:3.1cqw;background:var(--hs);transform:translateX(calc(var(--pick) * (var(--i) + var(--g))))}
-.task{position:relative;width:var(--i);height:var(--i)}.task svg,.task img{display:block;width:100%;height:100%;border-radius:22.6%}
-.task em{position:absolute;left:50%;top:calc(100% + 1.15cqw);transform:translateX(-50%);font-style:normal;font-weight:600;font-size:2.05cqw;line-height:1.2;white-space:nowrap;color:var(--ht);opacity:calc(1 - var(--pick))}.task+.task em{opacity:var(--pick)}
-@media (prefers-color-scheme:light){.desk{--hb:rgba(238,238,242,.94);--hs:rgba(0,0,0,.13);--ht:#1c1c1e}.win{background:radial-gradient(60% 80% at 10% 0%,rgba(143,168,255,.16),transparent),var(--bg)}}
+/* one centre for all corners: icon 2.9, selection + 1.1, panel + 3.1 */
+.hud{--i:13cqw;--g:2.7cqw;--p:3.1cqw;position:absolute;left:50%;top:50%;display:flex;gap:var(--g);padding:var(--p) var(--p) 6.5cqw;border-radius:6cqw;background:var(--hb);
+  box-shadow:0 2.4cqw 6cqw rgba(0,0,0,.42),0 .3cqw .9cqw rgba(0,0,0,.2),inset 0 0 0 max(.5px,.09cqw) var(--hr),inset 0 .22cqw .3cqw var(--hl);
+  opacity:var(--hud);transform:translate(-50%,-50%) scale(calc(.92 + .08 * var(--hud)))}
+.hud>b{position:absolute;left:calc(var(--p) - 1.1cqw);top:calc(var(--p) - 1.1cqw);width:calc(var(--i) + 2.2cqw);height:calc(var(--i) + 2.2cqw);border-radius:4cqw;background:var(--hs);box-shadow:inset 0 0 0 max(.5px,.08cqw) var(--hr);transform:translateX(calc(var(--pick) * (var(--i) + var(--g))))}
+.task{position:relative;width:var(--i);height:var(--i);filter:drop-shadow(0 .35cqw .6cqw rgba(0,0,0,.24))}.task svg,.task img{display:block;width:100%;height:100%}.task img{border-radius:22.6%}
+.task::after{content:"";position:absolute;inset:0;border-radius:22.6%;box-shadow:inset 0 .16cqw .18cqw rgba(255,255,255,.5),inset 0 -.1cqw .16cqw rgba(0,0,0,.1)}.task.pp::after{box-shadow:inset 0 0 0 max(.5px,.07cqw) rgba(0,0,0,.07)}
+.task em{position:absolute;left:50%;top:calc(100% + 2cqw);transform:translateX(-50%);font-style:normal;font-weight:600;font-size:2.3cqw;line-height:1.2;letter-spacing:-.01em;white-space:nowrap;color:var(--ht);opacity:calc(1 - var(--pick))}.task+.task em{opacity:var(--pick)}
+@media (prefers-color-scheme:light){.desk{--hb:rgba(240,240,245,.975);--hs:rgba(20,20,40,.13);--ht:#1c1c1e;--hr:rgba(255,255,255,.55);--hl:rgba(255,255,255,.9)}.win{background:radial-gradient(60% 80% at 10% 0%,rgba(143,168,255,.16),transparent),var(--bg)}}
+/* real glass where there is a graphics card to spare; phones keep the solid panel, they zoom the running video at the same moment */
+@media (hover:hover) and (pointer:fine){.desk{--hb:rgba(38,38,48,.5);--hs:rgba(255,255,255,.2)}.hud{-webkit-backdrop-filter:blur(26px) saturate(1.8);backdrop-filter:blur(26px) saturate(1.8)}}
+@media (hover:hover) and (pointer:fine) and (prefers-color-scheme:light){.desk{--hb:rgba(246,246,250,.62);--hs:rgba(20,20,40,.14)}}
 .scenes [data-scene=skills]{z-index:6}
