@@ -1,6 +1,7 @@
 // Showreel: a rendered laptop opens while the section is pinned and the camera moves in on its display (phones and touch
 // screens: it opens once when it comes into view). From the opened frame on, the real video lies exactly on the display,
-// its reflection on the keyboard, and its controls inside the display.
+// its reflection on the keyboard. A click on the laptop takes the camera right up to the display, where the controls appear;
+// another click takes it back.
 (() => {
   const lap = document.querySelector('.lap'); if (!lap) return;
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches, touch = matchMedia('(max-width: 760px), (pointer: coarse)').matches;
@@ -16,36 +17,74 @@
     // move.rects: the display's rectangle (x, y, w, h in % of the frame) for O..N-1; move.deck: how the keyboard plane
     // moves from frame O (a homography in 0..1), which the reflection follows.
     const O = move.open, N = touch ? O + 1 : move.frames, clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+    const stick = lap.parentElement;
     let cur = still ? N - 1 : 0, goal = cur, shown = -1, vis = false, rolling = false, raf = 0, last = 0;
     const open = () => shown >= O;
+
+    // ---- right up to the display: amt runs 0..1 from wherever the camera is to frame F, the one in which the display is
+    // as large as it may get on this screen; what is missing (or a picture not loaded yet) is made up by scaling
+    let amt = 0, from = 0, to = 0, since = 0, F = N - 1, nearY = 0;
+    const size = () => {
+      const w = Math.min(innerWidth * (touch ? .97 : .94), innerHeight * .88 * 1.5233), k = move.rects.findIndex(r => r[2] / 100 * lap.clientWidth >= w);
+      F = k < 0 ? move.frames - 1 : O + k; return w;
+    };
+    size();
+    const pos = () => cur + (F - cur) * amt;
+    const fit = () => {
+      if (!amt) { lap.style.transform = ''; return; }
+      const W = lap.clientWidth, H = lap.clientHeight, p = Math.max(0, Math.min(cur - O, move.rects.length - 1)), i = Math.floor(p);
+      const px = r => ({w: r[2] / 100 * W, x: (r[0] + r[2] / 2) / 100 * W, y: (r[1] + r[3] / 2) / 100 * H});
+      const mix = (a, b, k) => a + (b - a) * k, A = px(move.rects[i]), B = px(move.rects[Math.min(i + 1, move.rects.length - 1)]), k = p - i;
+      const far = {w: mix(A.w, B.w, k), x: mix(A.x, B.x, k), y: mix(A.y, B.y, k)}, box = stick.getBoundingClientRect();
+      const near = {w: size(), x: innerWidth / 2 - box.left - lap.offsetLeft, y: touch ? far.y : innerHeight / 2 - box.top - lap.offsetTop};
+      const now = px(move.rects[Math.max(0, shown - O)]), s = far.w * Math.pow(near.w / far.w, amt) / now.w;
+      lap.style.transform = `translate(${(mix(far.x, near.x, amt) - s * now.x).toFixed(2)}px,${(mix(far.y, near.y, amt) - s * now.y).toFixed(2)}px) scale(${s.toFixed(5)})`;
+    };
+    const go = near => {
+      if (near === !!to) return;
+      from = amt; to = near ? 1 : 0; since = performance.now(); pin.classList.toggle('near', near); hide();
+      if (near) {
+        size(); rest(); lap.classList.add('known');
+        const r = pin.getBoundingClientRect(), d = lap.getBoundingClientRect(), q = move.rects[Math.max(0, shown - O)];
+        nearY = scrollY + (touch ? d.top + (q[1] + q[3] / 2) / 100 * lap.clientHeight - innerHeight / 2 : r.top > 0 ? r.top : Math.min(0, r.bottom - innerHeight));
+        if (Math.abs(nearY - scrollY) > 2) scrollTo({top: nearY, behavior: still ? 'auto' : 'smooth'});
+      }
+      if (still) amt = to;
+      wake();
+    };
 
     // ---- frames: all files are fetched early, but only the ones around the playhead are kept unpacked (off the main
     // thread), plus a few spread over the whole move, so there is always a near one to show and nothing ever waits
     const files = [], maps = new Map(), busy = new Set(), KEEP = 8;
-    const anchor = n => n === 0 || n === O || n === N - 1 || n % 12 === 0;
+    const anchor = n => n === 0 || n === O || n === N - 1 || n === F || n % 12 === 0;
     const unpack = n => {
       if (!files[n] || maps.has(n) || busy.has(n)) return;
       busy.add(n);
-      const opt = touch ? {resizeWidth: 1100, resizeHeight: 715, resizeQuality: 'high'} : undefined;
+      const opt = touch && n !== O && n !== F ? {resizeWidth: 1100, resizeHeight: 715, resizeQuality: 'high'} : undefined;
       (opt ? createImageBitmap(files[n], opt).catch(() => createImageBitmap(files[n])) : createImageBitmap(files[n]))
         .then(b => { maps.set(n, b); wake(); }).catch(() => {}).finally(() => busy.delete(n));
     };
     const around = () => {
-      const c = Math.round(cur), ahead = goal >= cur ? 1 : -1;
+      const c = Math.round(pos()), ahead = amt !== to ? Math.sign((to - amt) * (F - cur)) || 1 : goal >= cur ? 1 : -1;
       for (let d = 0; d <= KEEP; d++) { unpack(c + d * ahead); if (d < 4) unpack(c - d * ahead); }
       for (const [n, b] of maps) if (!anchor(n) && Math.abs(n - c) > KEEP + 4) { b.close(); maps.delete(n); }
     };
+    const fill = order => {
+      const next = () => {
+        const n = order.shift(); if (n === undefined) return;
+        get(`reel/laptop/f${String(n).padStart(2, '0')}.webp?v=${ver}`).then(r => r.blob())
+          .then(b => { files[n] = b; if (anchor(n) || Math.abs(n - pos()) <= KEEP) unpack(n); wake(); }).catch(() => {}).finally(next);
+      };
+      for (let k = 0; k < 6; k++) next();
+    };
+    let more = !touch;   // touch screens fetch the pictures of the way up to the display once the lid is open
+    const rest = () => { if (more) return; more = true; fill([F, ...Array.from({length: F - O}, (_, k) => O + 1 + k).filter(n => n !== F)]); };
     let loading = false;
     const load = () => {
       if (loading) return; loading = true; glow().catch(() => {});
       const all = [...Array(N).keys()], order = touch ? all
         : [...new Set([Math.round(cur), 0, O, N - 1, ...all.filter(anchor), ...all.filter(n => n % 4 === 0), ...all.filter(n => n % 2 === 0), ...all])];
-      const next = () => {
-        const n = order.shift(); if (n === undefined) return;
-        get(`reel/laptop/f${String(n).padStart(2, '0')}.webp?v=${ver}`).then(r => r.blob())
-          .then(b => { files[n] = b; if (anchor(n) || Math.abs(n - cur) <= KEEP) unpack(n); wake(); }).catch(() => {}).finally(next);
-      };
-      for (let k = 0; k < 6; k++) next();
+      fill(order);
     };
 
     // ---- drawing
@@ -54,9 +93,9 @@
       ['--sx', '--sy', '--sw', '--sh'].forEach((k, n) => lap.style.setProperty(k, move.rects[i][n] + '%'));
       sp.style.transform = `matrix3d(${[a, d * h / w, 0, p / w, b * w / h, e, 0, q / h, 0, 0, 1, 0, c * w, f * h, 0, 1].map(n => +n.toFixed(7))})`;
     };
-    addEventListener('resize', () => { if (shown >= 0) place(); scrub(); });
+    addEventListener('resize', () => { size(); if (shown >= 0) place(); scrub(); });
     const draw = () => {
-      const c = Math.round(cur); let best = -1;
+      const c = Math.round(pos()); let best = -1;
       for (const n of maps.keys()) if (best < 0 || Math.abs(n - c) < Math.abs(best - c)) best = n;
       if (best < 0 || best === shown) return;
       const b = maps.get(best);
@@ -68,11 +107,15 @@
       raf = 0; const dt = Math.min(50, now - last); last = now;
       if (rolling) {   // touch: 30 frames a second, waiting for a frame that is not there yet instead of skipping it
         if (maps.has(Math.min(O, Math.floor(cur) + 1))) cur = Math.min(O, cur + dt * .03);
-        goal = O; if (cur >= O) rolling = false;
+        goal = O; if (cur >= O) { rolling = false; rest(); }
       } else cur += (goal - cur) * (1 - Math.exp(-dt / 70));   // the wheel comes in steps, the camera glides
       if (Math.abs(goal - cur) < .02) cur = goal;
-      around(); draw();
-      if (cur !== goal || rolling) wake();
+      if (amt !== to) {
+        const x = clamp((now - since) / 1050, 0, 1); amt = x === 1 ? to : from + (to - from) * (x < .5 ? 4 * x * x * x : 1 - Math.pow(2 - 2 * x, 3) / 2);
+        if (amt === 1) ask(3400);
+      }
+      around(); draw(); fit();
+      if (cur !== goal || rolling || amt !== to) wake();
     };
     const wake = () => { if (!raf) { if (performance.now() - last > 100) last = performance.now() - 16; raf = requestAnimationFrame(tick); } };
     const scrub = () => {
@@ -93,6 +136,7 @@
       if ((!open() || !vis) && !v.paused) v.pause();
     };
     v.addEventListener('playing', () => { lap.classList.add('live'); mirror(); });
+    v.addEventListener('playing', () => setTimeout(() => lap.classList.add('known'), 4500), {once: true});   // the hint under the picture has been read
 
     // ---- its reflection: rendered once per field of the display (8 x 4) is what keys and aluminium really mirror of it,
     // sharp where the material is smooth and blurred where it is rough. Here every field gets the colour the video has there.
@@ -151,26 +195,27 @@ out vec2 at; void main() { vec2 q = vec2(gl_VertexID & 1, gl_VertexID >> 1) * 2.
     ['play', 'pause', 'volumechange'].forEach(e => v.addEventListener(e, label)); label();
     const toggle = () => { stopped = !v.paused; stopped ? v.pause() : (started = true, v.play().catch(() => {})); };
     play.addEventListener('click', toggle);
-    // they come when asked for (pointer over the display, a tap, the keyboard) and leave again; while paused they stay
-    let gone = 0; const shownNow = () => lap.classList.contains('asked');
+    // they come once the camera is there, leave again after a moment and come back with the pointer, a tap or the keyboard
+    let gone = 0, by = 'mouse';
     const hide = () => { clearTimeout(gone); lap.classList.remove('asked'); };
-    const ask = (ms = 2200) => { lap.classList.add('asked'); clearTimeout(gone); gone = setTimeout(() => held ? ask() : hide(), ms); };
-    ctl.addEventListener('pointermove', e => { if (e.pointerType === 'mouse') ask(); });
-    ctl.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse' && !held) hide(); });
-    ctl.addEventListener('focusin', e => { if (e.target.matches(':focus-visible')) ask(6000); });
-    let by = 'mouse'; ctl.addEventListener('pointerdown', e => { by = e.pointerType; });
-    ctl.addEventListener('click', e => {
-      if (e.target !== ctl) return ask();
-      if (by === 'mouse') { toggle(); ask(); } else shownNow() && !v.paused ? hide() : ask(3000);
+    const ask = (ms = 2400) => { if (!to) return; lap.classList.add('asked'); clearTimeout(gone); gone = setTimeout(() => held ? ask() : hide(), ms); };
+    stick.addEventListener('pointerdown', e => { by = e.pointerType; });
+    stick.addEventListener('pointermove', e => { if (e.pointerType === 'mouse' && amt > .9) ask(); });
+    stick.addEventListener('click', e => {
+      if (e.target.closest('.ctl > *')) return ask();
+      if (!to) { if (lap.contains(e.target)) go(true); }
+      else if (by !== 'mouse' && amt === 1 && !v.paused && !lap.classList.contains('asked')) ask(3400);   // a first tap brings them back
+      else go(false);
     });
+    ctl.addEventListener('focusin', e => { if (e.target.matches(':focus-visible')) { go(true); ask(6000); } });
+    addEventListener('keydown', e => { if (e.key === 'Escape') go(false); });
+    addEventListener('scroll', () => { if (to && performance.now() - since > 1100 && Math.abs(scrollY - nearY) > (touch ? 140 : 80)) go(false); else if (amt) wake(); }, {passive: true});
+    $('.hint').textContent = touch ? say('srTap', 'Antippen für Ton') : say('srClick', 'Klicken für Ton');
     snd.addEventListener('click', () => {
       v.muted = !v.muted;
       if (!v.muted) {
         stopped = false;
-        if (!heard) {   // the first time: from the start, all the way in
-          heard = started = true; v.currentTime = 0;
-          if (!touch && !still) scrollTo({top: pin.getBoundingClientRect().top + scrollY + pin.offsetHeight - innerHeight, behavior: 'smooth'});
-        }
+        if (!heard) { heard = started = true; v.currentTime = 0; }   // the first time: from the start
         v.play().catch(() => {});
       }
       label();
@@ -186,7 +231,7 @@ out vec2 at; void main() { vec2 q = vec2(gl_VertexID & 1, gl_VertexID >> 1) * 2.
     document.readyState === 'complete' ? early() : addEventListener('load', early);
     let rolled = still;
     new IntersectionObserver(e => {
-      vis = e[0].isIntersecting;
+      vis = e[0].isIntersecting; if (!vis) go(false);
       if (touch && vis && !rolled) { rolled = rolling = true; }
       state(); scrub();
     }, {threshold: touch ? .5 : .2}).observe(lap);

@@ -179,8 +179,8 @@ main.home{max-width:1120px;padding:0 0 80px}
 .seq canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
 
 /* showreel in a MacBook that opens while scrolling (pure CSS 3D, --p from the script) */
-.showreel{height:300vh;height:300svh;margin-top:-6vh}
-.srstick{--w:min(1300px,110vw,calc((100svh - 110px) * 1.5385));overflow:clip;position:sticky;top:0;height:100vh;height:100svh;display:flex;flex-direction:column;justify-content:center;align-items:center}
+.showreel{height:300vh;height:300svh;margin:-6vh calc(50% - 50vw) 0;overflow:clip}   /* as wide as the window */
+.srstick{--w:min(1300px,110vw,calc((100svh - 110px) * 1.5385));position:sticky;top:0;height:100vh;height:100svh;display:flex;flex-direction:column;justify-content:center;align-items:center}
 .showreel .head{justify-content:center;text-align:center;margin:0 0 12px;position:relative;z-index:1}
 /* the rendered laptop (1600x1040 frames); the video sits on the display's rectangle of the last frame */
 .lap{position:relative;width:var(--w);aspect-ratio:1600/1040}
@@ -197,8 +197,18 @@ main.home{max-width:1120px;padding:0 0 80px}
 /* until the video really runs, the picture rendered on the display stays visible */
 .lap video{object-fit:contain;background:#000;border-radius:1.1% / 1.6%;opacity:0;transition:opacity .4s ease}
 .lap.open.live video{opacity:1}
-/* its controls: large, in the middle of the display, only while asked for (reel.js) or paused */
-.ctl{container-type:size;display:flex;align-items:center;justify-content:center;visibility:hidden;cursor:pointer;-webkit-tap-highlight-color:transparent}
+/* the model's texture breaks two hairlines up into dashes, around the display and above the hinge: covered, moving with the display */
+.lap video{box-shadow:0 0 0 calc(var(--w) * .0028) #010102}
+.lap::after{content:"";position:absolute;left:calc(var(--sx) - var(--sw) * .0128);width:calc(var(--sw) * 1.0256);top:calc(var(--sy) + var(--sh) * 1.0178);height:calc(var(--sh) * .0052);
+  background:linear-gradient(#020304 45%,#161717 85%);opacity:0;transition:opacity .4s ease;pointer-events:none}
+.lap.open::after{opacity:1}
+/* its controls: large, in the middle of the display, only up close, while asked for (reel.js) or paused */
+.lap{transform-origin:0 0;cursor:zoom-in;-webkit-tap-highlight-color:transparent}.showreel.near .srstick,.showreel.near .lap{cursor:zoom-out}
+.showreel .head{transition:opacity .5s ease}.showreel.near .head{opacity:0}
+.hint{position:absolute;left:var(--sx);width:var(--sw);top:calc(var(--sy) + var(--sh) * .87);text-align:center;font-size:clamp(11px,1.1vw,15px);font-weight:600;color:rgba(255,255,255,.72);
+  opacity:0;transition:opacity .6s ease;pointer-events:none}
+.lap.open.live .hint{opacity:1}.lap.known .hint{opacity:0!important}
+.ctl{container-type:size;display:flex;align-items:center;justify-content:center;visibility:hidden}
 .lap.open .ctl{visibility:visible}
 .ctl::before{content:"";position:absolute;left:0;right:0;top:15.77%;bottom:15.77%;background:rgba(0,0,0,.34)}
 .ctl::before,.ctl>*{opacity:0;transition:opacity .35s ease,transform .45s cubic-bezier(.2,.9,.3,1.2)}
@@ -207,9 +217,9 @@ main.home{max-width:1120px;padding:0 0 80px}
   border-radius:99px;cursor:pointer;color:#fff;background:rgba(40,40,46,.55);box-shadow:inset 0 0 0 1px rgba(255,255,255,.18),inset 0 1px 0 rgba(255,255,255,.28);
   -webkit-backdrop-filter:blur(18px) saturate(1.5);backdrop-filter:blur(18px) saturate(1.5);font:inherit;font-weight:700;font-size:clamp(15px,2cqw,19px);transform:scale(.86)}
 .ctl button:hover{background:rgba(84,84,92,.62)}
-.lap.asked .ctl::before,.lap.paused.live .ctl::before,.lap.asked .ctl>*,.lap.paused.live .ctl>*{opacity:1;pointer-events:auto}
-.lap.asked .ctl button,.lap.paused.live .ctl button{transform:none}
-.lap.asked .ctl button:active,.lap.paused.live .ctl button:active{transform:scale(.94)}
+.lap.asked .ctl::before,.near .lap.paused.live .ctl::before,.lap.asked .ctl>*,.near .lap.paused.live .ctl>*{opacity:1;pointer-events:auto}
+.lap.asked .ctl button,.near .lap.paused.live .ctl button{transform:none}
+.lap.asked .ctl button:active,.near .lap.paused.live .ctl button:active{transform:scale(.94)}
 .ctl svg{width:calc(var(--b) * .42);height:calc(var(--b) * .42);fill:currentColor;flex:none}
 .lap:not(.heard) .snd{padding:0 calc(var(--b) * .34)}.lap.heard .snd span{display:none}
 .i-on,.i-off{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}

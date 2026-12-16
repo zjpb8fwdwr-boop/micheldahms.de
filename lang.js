@@ -44,6 +44,8 @@
     srUnmute: ['Ton an', 'Unmute', 'Activer le son'],
     srPlay: ['Abspielen', 'Play', 'Lecture'],
     srPause: ['Pause', 'Pause', 'Pause'],
+    srTap: ['Antippen für Ton', 'Tap for sound', 'Touchez pour le son'],
+    srClick: ['Klicken für Ton', 'Click for sound', 'Cliquez pour le son'],
     srSeek: ['Stelle im Video', 'Position in the video', 'Position dans la vidéo'],
     reel: ['Drei iPhones mit Pas à pas: Rollenspiel, Heute, Bibliothek', 'Three iPhones showing Pas à pas: role play, today, library', 'Trois iPhone avec Pas à pas : jeu de rôle, aujourd’hui, bibliothèque'],
     helpTitle: ['Pas à pas · Hilfe', 'Pas à pas · Help', 'Pas à pas · Aide'],
