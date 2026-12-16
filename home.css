@@ -179,9 +179,8 @@ main.home{max-width:1120px;padding:0 0 80px}
 .seq canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
 
 /* showreel in a MacBook that opens while scrolling (pure CSS 3D, --p from the script) */
-.showreel[hidden]{display:none}
 .showreel{height:300vh;height:300svh;margin-top:-6vh}
-.srstick{--w:min(1300px,110vw,calc((100svh - 150px) * 1.5385));overflow:clip;position:sticky;top:0;height:100vh;height:100svh;display:flex;flex-direction:column;justify-content:center;align-items:center}
+.srstick{--w:min(1300px,110vw,calc((100svh - 110px) * 1.5385));overflow:clip;position:sticky;top:0;height:100vh;height:100svh;display:flex;flex-direction:column;justify-content:center;align-items:center}
 .showreel .head{justify-content:center;text-align:center;margin:0 0 12px;position:relative;z-index:1}
 /* the rendered laptop (1600x1040 frames); the video sits on the display's rectangle of the last frame */
 .lap{position:relative;width:var(--w);aspect-ratio:1600/1040}
@@ -191,12 +190,34 @@ main.home{max-width:1120px;padding:0 0 80px}
   -webkit-mask-image:linear-gradient(#000 93%,transparent);mask-image:linear-gradient(#000 93%,transparent)}
 .lap.open .spill{opacity:.8}
 .spill canvas{transform-origin:0 0;-webkit-mask:url(reel/laptop/light.webp) 0 0/100% 100% no-repeat;mask:url(reel/laptop/light.webp) 0 0/100% 100% no-repeat}
-.lap video{position:absolute;left:var(--sx);top:var(--sy);width:var(--sw);height:var(--sh);object-fit:contain;background:#000;
-  border-radius:1.1% / 1.6%;opacity:0;transition:opacity .5s ease}
-.lap.open video{opacity:1}
-.srbar{display:flex;justify-content:center;margin-top:6px}
-.sound{font:inherit;font-weight:700;font-size:15px;cursor:pointer;border:1px solid var(--edge-soft)}
-.sound.on{background:var(--ink);color:var(--bg)}
+.lap .first{position:absolute;inset:0;width:100%;height:100%;animation:appear .7s ease both}
+.lap.drawn .first{visibility:hidden}
+@keyframes appear{from{opacity:0}}
+.lap video,.ctl{position:absolute;left:var(--sx);top:var(--sy);width:var(--sw);height:var(--sh)}
+/* until the video really runs, the picture rendered on the display stays visible */
+.lap video{object-fit:contain;background:#000;border-radius:1.1% / 1.6%;opacity:0;transition:opacity .4s ease}
+.lap.open.live video{opacity:1}
+/* its controls: inside the display, in the black bar under the wide picture */
+.ctl{container-type:inline-size;display:flex;align-items:flex-end;opacity:0;visibility:hidden;transition:opacity .4s ease,visibility .4s;cursor:pointer}
+.lap.open .ctl{opacity:1;visibility:visible}
+.ctl>*{--b:clamp(38px,6.6cqw,64px);position:relative;flex:none;bottom:max(4px,calc((10.3cqw - var(--b)) / 2));height:var(--b)}
+.ctl button{display:flex;align-items:center;justify-content:center;gap:.5em;min-width:var(--b);padding:0;border:0;border-radius:99px;cursor:pointer;
+  color:#fff;background:rgba(60,60,66,.62);box-shadow:inset 0 0 0 1px rgba(255,255,255,.16),inset 0 1px 0 rgba(255,255,255,.22);
+  -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);font:inherit;font-weight:700;font-size:clamp(13px,1.9cqw,18px);
+  transition:background .2s ease,transform .2s ease}
+.ctl button:hover{background:rgba(96,96,104,.75)}.ctl button:active{transform:scale(.94)}
+.ctl svg{width:calc(var(--b) * .46);height:calc(var(--b) * .46);fill:currentColor;flex:none}
+.ctl .play{margin-left:2.4cqw}.ctl .snd{margin-right:2.4cqw}
+.lap:not(.heard) .snd{padding:0 calc(var(--b) * .34)}.lap.heard .snd span{display:none}
+.i-on,.i-off{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.lap:not(.paused) .i-play,.lap.paused .i-pause,.lap.muted .i-on,.lap:not(.muted) .i-off{display:none}
+.ctl .seek{flex:1 1 0;min-width:0;margin:0 2cqw;background:none;cursor:pointer;
+  -webkit-appearance:none;appearance:none;--p:0%}
+.seek::-webkit-slider-runnable-track{height:6px;border-radius:6px;background:linear-gradient(90deg,#fff var(--p),rgba(255,255,255,.26) var(--p))}
+.seek::-moz-range-track{height:6px;border-radius:6px;background:linear-gradient(90deg,#fff var(--p),rgba(255,255,255,.26) var(--p))}
+.seek::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;margin-top:-6px;border-radius:50%;background:#fff;box-shadow:0 1px 5px rgba(0,0,0,.5)}
+.seek::-moz-range-thumb{width:18px;height:18px;border:0;border-radius:50%;background:#fff;box-shadow:0 1px 5px rgba(0,0,0,.5)}
+@container (max-width:420px){.ctl .snd span{display:none}.lap .ctl .snd{padding:0}}
 
 /* contact */
 .cta{margin-top:90px;text-align:center;padding:clamp(36px,7vw,70px) 24px;border-radius:36px}
