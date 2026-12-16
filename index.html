@@ -9,7 +9,7 @@
 <meta name="theme-color" content="#f3f2ee" media="(prefers-color-scheme: light)">
 <script src="lang.js?v=5"></script>
 <link rel="stylesheet" href="style.css?v=3">
-<link rel="stylesheet" href="home.css?v=17">
+<link rel="stylesheet" href="home.css?v=18">
 <link rel="stylesheet" href="light.css?v=9">
 </head>
 <body>
@@ -27,9 +27,10 @@
   <div class="lap muted paused" data-v="4" style="--sx:26.8%;--sy:9.033%;--sw:46.51%;--sh:46.963%">
     <img class="first" src="reel/laptop/f00.webp?v=4" width="1600" height="1040" alt="" fetchpriority="high">
     <canvas class="shot"></canvas><div class="spill" aria-hidden="true"><canvas class="sheen" width="960" height="360" aria-hidden="true"></canvas></div>
+    <canvas class="soft" width="400" height="260" aria-hidden="true"></canvas>
     <video src="reel/showreel-2023.mp4" muted playsinline loop preload="none" data-i18n-label="srVideo" aria-label="Showreel 2023 von Michel Dahms"></video>
     <div class="desk" aria-hidden="true">
-      <div class="win"><i></i><i></i><i></i></div>
+      <div class="win"></div>
       <div class="hud"><b></b>
         <div class="task"><svg viewBox="0 0 64 64"><defs><linearGradient id="a1" x2="0" y2="1"><stop stop-color="#7b5cff"/><stop offset="1" stop-color="#2a1377"/></linearGradient><linearGradient id="a2" x2="0" y2="1"><stop stop-color="#23b5c9"/><stop offset="1" stop-color="#0b4c74"/></linearGradient><linearGradient id="a3" x2="0" y2="1"><stop stop-color="#ffe94a"/><stop offset="1" stop-color="#f0c800"/></linearGradient></defs><rect width="64" height="64" rx="14.5" fill="url(#a1)"/><path d="M25 19.5v25a1.8 1.8 0 0 0 2.7 1.6l20-12.5a1.8 1.8 0 0 0 0-3.1l-20-12.5a1.8 1.8 0 0 0-2.7 1.5z" fill="#fff"/></svg><em></em></div>
         <div class="task"><svg viewBox="0 0 64 64"><rect width="64" height="64" rx="14.5" fill="url(#a2)"/><g fill="#fff"><rect x="12" y="17" width="22" height="8" rx="2.6"/><rect x="37" y="17" width="15" height="8" rx="2.6" opacity=".6"/><rect x="18" y="28.5" width="28" height="8" rx="2.6" opacity=".8"/><rect x="12" y="40" width="14" height="8" rx="2.6" opacity=".6"/><rect x="29" y="40" width="20" height="8" rx="2.6"/></g></svg><em></em></div>
@@ -352,7 +353,7 @@ window.applyLang && applyLang();
   document.querySelectorAll('.reveal').forEach(el => still ? el.classList.add('in') : io.observe(el));
 })();
 </script>
-<script src="scenes.js?v=4"></script>
-<script src="reel.js?v=6"></script>
+<script src="scenes.js?v=5"></script>
+<script src="reel.js?v=7"></script>
 </body>
 </html>

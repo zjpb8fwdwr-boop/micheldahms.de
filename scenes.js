@@ -1,14 +1,15 @@
 // One camera move through the whole page. Every [data-scene] is a full screen on one axis into the depth: what is done flies
 // past the camera, what comes next arrives from far away. One flight is different: on the showreel's MacBook somebody presses
-// Command-Tab, the next scene already stands in the window that comes up, and the camera goes into that window until the window is the page.
+// Command-Tab, the whole display switches to the next scene, and the camera goes into that display until it is the page.
 // Mouse and trackpad: if scrolling stops between two scenes it glides on to the next one; the wheel itself is never taken over.
-// Touch: the browser's own scroll snapping, one swipe is one scene. Where a scene does not fit on the screen (phones held
-// sideways, small windows) the page scrolls as usual and the sections only come and go in depth.
+// Touch: one swipe is one scene, however short or hard it was, and the next swipe counts once the scene has arrived. Where a
+// scene does not fit on the screen (phones held sideways, small windows) the page scrolls as usual and the sections only come
+// and go in depth.
 (() => {
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches, root = document.documentElement, main = document.querySelector('main.home');
   const S = [...document.querySelectorAll('[data-scene]')].map(el => ({el, name: el.dataset.scene, body: el.querySelector(':scope > .srstick') || el}));
   const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), part = (x, a, b) => clamp((x - a) / (b - a)), soft = x => x * x * (3 - 2 * x);
-  const api = window.scenes = {on: false, off: () => false, reel: () => 0, came: () => 1, rest: () => null};
+  const api = window.scenes = {on: false, off: () => false, reel: () => 0, came: () => 1, rest: () => null, ready: () => false, hurry: () => {}};   // ready, hurry: reel.js, the lid
   if (still || !S.length) return;
 
   // lengths in screens: how long a scene stays, and the flight to the next one
@@ -26,7 +27,7 @@
     const off = i <= 0 || o >= 1;
     if (s.off !== off) { s.off = off; s.el.classList.toggle('off', off); s.el.inert = false; dispatchEvent(new Event('scene')); }
     if (off && s.was) return; s.was = off;
-    const st = s.body.style, page = s.name === 'showreel' ? o > 0 : s.name === 'skills' && i < 1;
+    const st = s.body.style, page = !plain && (s.name === 'showreel' ? o > 0 : s.name === 'skills' && i < 1);
     if (page) return;   // dive() does this one
     s.el.style.setProperty('--in', i.toFixed(4)); s.el.style.setProperty('--out', o.toFixed(4));
     if (s.name === 'hero') { st.opacity = 1 - part(o, .45, .95); return; }
@@ -36,15 +37,15 @@
     st.opacity = i < 1 ? soft(part(i, .22, .85)) : o > 0 ? 1 - soft(part(o, .06, .6)) : '';
   };
 
-  // ---- through the MacBook: Command-Tab on its display, the scene in the new window is the real one, only smaller and cut
-  // to the window; display and scene grow together until the window is as large as the screen
+  // ---- through the MacBook: Command-Tab on its display, the scene on it is the real one, only smaller and cut
+  // to the display; display and scene grow together until the display is as large as the screen
   const by = n => S.find(s => s.name === n), reel = by('showreel'), next = by('skills'), lap = reel.el.querySelector('.lap'), desk = lap.querySelector('.desk');
-  const SIDE = .05, TOP = .055, LOW = .055, BAR = .062, smoother = x => x * x * x * (x * (6 * x - 15) + 10);
-  let diving = false, spread = 0, covered = false, box = null;
+  const smoother = x => x * x * x * (x * (6 * x - 15) + 10);
+  let diving = false, plain = false, spread = 0, covered = false, box = null;
   const vars = new Map(), tell = (el, k, v) => { if (vars.get(k) !== v) { vars.set(k, v); el.style.setProperty(k, v); } };   // only what changed
   const cover = c => { if (c !== covered) { covered = c; dispatchEvent(new Event('scene')); } };   // the video behind the new tab rests
   const dive = x => {
-    const on = x > .003 && x < .99;
+    const on = !plain && x > .003 && x < .99;
     if (!on) {
       if (diving) { diving = false; cover(false); lap.classList.remove('switching'); reel.body.style.transformOrigin = ''; next.body.style.clipPath = ''; next.el.style.setProperty('--fit', next.k.toFixed(4)); spread = 0; reel.was = next.was = undefined; show(); }   // --fit anew each time: Safari otherwise lets the running strips out of the window from the second flight on
       return;
@@ -56,34 +57,35 @@
     // where the window is in the section's own coordinates, with whatever reel.js does to the laptop right now
     const m = new DOMMatrixReadOnly(lap.style.transform || 'none'), n = k => parseFloat(lap.style.getPropertyValue(k)) / 100, {W, H, ox, oy} = box;
     const st = reel.body, k0 = m.a, dw = n('--sw') * W * k0, dh = n('--sh') * H * k0;
-    const bx = box.lx + m.e + k0 * n('--sx') * W + dw / 2, by0 = box.ly + m.f + k0 * n('--sy') * H + dh * (TOP + BAR + 1 - LOW) / 2, rw = dw * (1 - 2 * SIDE), rh = dh * (1 - TOP - BAR - LOW);
+    const bx = box.lx + m.e + k0 * n('--sx') * W + dw / 2, by0 = box.ly + m.f + k0 * n('--sy') * H + dh / 2, rw = dw, rh = dh;
     const cw = vw, ch = 2 * (box.lh - vh / 2), Z = Math.max(cw / rw, ch / rh) * 1.01;   // the window covers the screen
     const lean = clamp(Math.log(Math.max(1.04, .97 * vw / dw)) / Math.log(Z), .03, .5);   // a first small step towards the display, so that the tabs can be read
-    const k = lean * soft(part(x, 0, .36)) + (1 - lean) * smoother(part(x, .47, .97)), z = Math.pow(Z, k), along = (z - 1) / (Z - 1);
+    const k = lean * soft(part(x, 0, .36)) + (1 - lean) * smoother(part(x, .42, .97)), z = Math.pow(Z, k), along = (z - 1) / (Z - 1);
     const X = ox + bx + (vw / 2 - ox - bx) * along, Y = oy + by0 + (vh / 2 - oy - by0) * along, w = rw * z, h = rh * z;
     st.style.transform = `translate(${(X - ox - z * bx).toFixed(2)}px,${(Y - oy - z * by0).toFixed(2)}px) scale(${z.toFixed(5)})`;
     st.style.opacity = 1 - soft(part(x, .92, .985));
-    // the display: the app switcher comes up, the selection jumps to the next app, the switcher goes, its window opens
-    const open = soft(part(x, .36, .48)), grow = .88 + .12 * open;
-    tell(desk, '--hud', (soft(part(x, .03, .09)) * (1 - soft(part(x, .34, .41)))).toFixed(3)); tell(desk, '--pick', soft(part(x, .2, .245)).toFixed(3));
+    // the display: the app switcher comes up, the selection jumps to the next app, the display switches
+    const open = soft(part(x, .345, .385));
+    tell(desk, '--hud', (soft(part(x, .03, .09)) * (1 - soft(part(x, .335, .375)))).toFixed(3)); tell(desk, '--pick', soft(part(x, .2, .245)).toFixed(3));
     tell(lap, '--open', open.toFixed(4)); cover(open >= 1);
-    // the scene in the window
-    const fit = Math.min(rw / vw, rh / vh), fill = Math.max(rw / vw, rh / vh), c = Math.pow(Math.min(fill, fit * 1.7), 1 - k);
+    tell(lap, '--soft', soft(part(x, .42, .7)).toFixed(3));   // the laptop goes out of focus, the display stays sharp
+    // the scene on the display
+    const fill = Math.max(rw / vw, rh / vh), c = Math.pow(fill, 1 - k);
     if (!spread) {   // the scene's strips reach both edges of the window, which is wider than the screen in relation
-      for (let q = 0; q <= 1; q += .05) spread = Math.max(spread, rw * Math.pow(Z, q) / Math.pow(Math.min(fill, fit * 1.7), 1 - q) / vw * (q < .999 && rw * Math.pow(Z, q) < vw * 1.02 ? 1 : 0));
+      for (let q = 0; q <= 1; q += .05) spread = Math.max(spread, rw * Math.pow(Z, q) / Math.pow(fill, 1 - q) / vw * (q < .999 && rw * Math.pow(Z, q) < vw * 1.02 ? 1 : 0));
       spread = Math.max(1, spread); next.el.style.setProperty('--fit', (next.k / spread).toFixed(4));
       box.eh = next.body.offsetHeight; box.ew = next.body.offsetWidth;
     }
     const {eh, ew} = box, tall = next.tall * next.k * c, down = Math.max(0, (tall + 26 * c - h) / 2);
-    const px = X - vw / 2, py = Y - vh / 2 + down * grow - (1 - grow) * dh * z * BAR / 2, s = c * next.k * grow, gw = w * grow, gh = h * grow, b = next.body.style;
-    b.transform = `translate(${px.toFixed(2)}px,${py.toFixed(2)}px) scale(${s.toFixed(5)})`; b.opacity = part(open, 0, .45).toFixed(3);
-    const l = (ew - gw / s) / 2, t = eh / 2 - (gh / 2 + down * grow) / s, u = eh / 2 - (gh / 2 - down * grow) / s;
+    const px = X - vw / 2, py = Y - vh / 2 + down, s = c * next.k, b = next.body.style;
+    b.transform = `translate(${px.toFixed(2)}px,${py.toFixed(2)}px) scale(${s.toFixed(5)})`; b.opacity = open.toFixed(3);
+    const l = (ew - w / s) / 2, t = eh / 2 - (h / 2 + down) / s, u = eh / 2 - (h / 2 - down) / s;
     b.clipPath = `inset(${t.toFixed(1)}px ${l.toFixed(1)}px ${u.toFixed(1)}px ${l.toFixed(1)}px)`;
-    tell(next.el, '--in', (.45 + .55 * part(x, .36, .6)).toFixed(4));
+    tell(next.el, '--in', (.6 + .4 * part(x, .34, .55)).toFixed(4));
   };
   api.follow = () => { if (diving) dive(part(y, reel.c, reel.d)); };   // the laptop moved by itself
 
-  let y = 0, last = 0, raf = 0, pace = 0;
+  let y = 0, last = 0, raf = 0, pace = 0, waiting = 0;
   const show = () => { S.forEach(s => put(s, part(y, s.a, s.b), s.name === 'contact' ? 0 : part(y, s.c, s.d))); dive(part(y, reel.c, reel.d)); };
 
   // without the pinned flight: sections rise out of the depth at the bottom and pass by at the top
@@ -99,18 +101,28 @@
   const tick = now => {
     raf = 0; const dt = Math.min(50, now - last), goal = scrollY / vh; last = now;
     let step = (goal - y) * (1 - Math.exp(-dt / 85));
-    if (api.on && y + step > reel.c + .002 && y + step < reel.d - .002) {   // Command-Tab takes its time, however fast the swipe was
-      const top = (reel.d - reel.c) / (Math.abs(goal - y) > reel.d - reel.c + .5 ? 700 : 2100);
+    if (api.on && !plain) {   // nobody switches apps on a closed laptop: whoever is early sees the lid open first, quickly
+      const edge = y <= reel.c && goal > reel.c && y + step > reel.c ? reel.c : y >= reel.d && goal < reel.d && y + step < reel.d ? reel.d : -1;
+      if (edge < 0 || api.ready()) waiting = 0;
+      else {
+        waiting = waiting || now; api.hurry();
+        if (now - waiting < 2400) { y = edge; pace = 0; show(); wake(); return; }
+        plain = true; waiting = 0;   // its pictures are still on their way: the plain flight
+      }
+    }
+    if (api.on && !plain && y + step > reel.c + .002 && y + step < reel.d - .002) {   // Command-Tab takes its time, however fast the swipe was
+      const top = (reel.d - reel.c) / (Math.abs(goal - y) > reel.d - reel.c + .5 ? 700 : 1850);
       pace = Math.min(top, pace + top * dt / 160); step = clamp(step, -pace * dt, pace * dt);
     } else pace = 0;
     y += step; if (Math.abs(goal - y) < .0006) y = goal;
+    if (plain && (y <= reel.c || y >= reel.d)) plain = false;
     api.on ? show() : flow();
     if (y !== goal) wake();
   };
   const wake = () => { if (!raf) { if (performance.now() - last > 100) last = performance.now() - 16; raf = requestAnimationFrame(tick); } };
 
   // ---- never stay between two scenes
-  let fingers = 0, idle = 0, glide = 0, dir = 1, prev = scrollY;
+  let fingers = 0, tries = 0, idle = 0, glide = 0, dir = 1, prev = scrollY;
   const halt = () => { if (glide) { cancelAnimationFrame(glide); glide = 0; } };
   const to = (target, ms) => {
     halt(); const a = scrollY, t0 = performance.now();
@@ -122,18 +134,44 @@
   };
   const settle = () => {
     if (!api.on || glide) return;
-    if (touch) {   // the browser snaps by itself, except when a finger stops the movement half way or a reload lands there
+    if (touch) {   // whatever moved the page other than a swipe: a reload, the status bar, a trackpad on an iPad
       const at = scrollY / vh, all = S.map(s => s.b), near = all.reduce((a, b) => Math.abs(b - at) < Math.abs(a - at) ? b : a), go = all.filter(b => dir > 0 ? b > at : b < at), want = Math.abs(near - at) < .06 ? near : go.length ? (dir > 0 ? Math.min(...go) : Math.max(...go)) : near;
-      if (fingers || Math.abs(want - at) * vh < 2) return;
-      scrollTo({top: Math.min(want * vh, root.scrollHeight - innerHeight), behavior: 'smooth'}); return;
+      const top = Math.min(want * vh, root.scrollHeight - innerHeight);
+      if (fingers || Math.abs(top - scrollY) < 2 || tries > 3) return;
+      tries++; to(top, 500); return;
     }
     const p = scrollY / vh, s = S.find(s => p > s.c + .004 && p < s.d - .004 && s !== S[S.length - 1]); if (!s) return;
     const x = part(p, s.c, s.d), on = dir > 0 ? x > .1 : x > .9, target = on ? s.d + .02 : s.c - .02;
     to(target * vh, 420 + 620 * Math.abs(target - p));
   };
-  let held = false; addEventListener('pointerdown', () => { held = true; halt(); }); ['pointerup', 'pointercancel', 'blur'].forEach(e => addEventListener(e, () => { held = false; }));
+  let held = false; addEventListener('pointerdown', () => { held = true; if (!touch) halt(); }); ['pointerup', 'pointercancel', 'blur'].forEach(e => addEventListener(e, () => { held = false; }));
   const rest = () => { clearTimeout(idle); idle = setTimeout(function wait() { (touch ? fingers : held) ? idle = setTimeout(wait, 150) : settle(); }, touch ? 220 : 130); };
-  if (touch) ['touchstart', 'touchend', 'touchcancel'].forEach(e => addEventListener(e, t => { fingers = t.touches.length; if (!fingers) rest(); }, {passive: true}));
+  if (touch) {   // the swipe: the camera gives a little with the finger, and letting go decides
+    let g = null, since = 0, aim = 0;
+    const here = () => S.reduce((m, s, i) => Math.abs(s.b - scrollY / vh) < Math.abs(S[m].b - scrollY / vh) ? i : m, 0);
+    const there = () => !glide && Math.abs(scrollY / vh - y) < .12 && performance.now() - since > 550;
+    const down = e => {
+      fingers = e.touches.length; tries = 0;
+      g = api.on && fingers === 1 && !(window.visualViewport && visualViewport.scale > 1.02) ? {x: e.touches[0].clientX, y: e.touches[0].clientY, t: e.timeStamp, dy: 0, way: 0, go: there(), from: here(), far: 0} : null;
+    };
+    const move = e => {
+      if (!g) return; const t = e.touches[0], dx = t.clientX - g.x, dy = t.clientY - g.y;
+      if (!g.way && Math.hypot(dx, dy) > 5) g.way = Math.abs(dx) > Math.abs(dy) * 1.1 ? 1 : 2;   // sideways belongs to the cards
+      if (g.way === 1) return; if (e.cancelable) e.preventDefault();
+      if (!g.go && there()) { g.go = true; g.from = here(); g.y = t.clientY; return; }   // it arrived under the finger
+      g.dy = dy; g.far = Math.abs(dy) > Math.abs(g.far) ? dy : g.far;
+      if (g.go && g.way === 2) scrollTo({top: Math.max(0, S[g.from].b * vh - Math.sign(dy) * Math.min(Math.abs(dy) * .3, vh * .05)), behavior: 'instant'});
+    };
+    const up = e => {
+      fingers = e.touches.length; const q = g; if (fingers) return; g = null;
+      if (!q || !q.go || q.way !== 2) return rest();
+      const on = e.type === 'touchend' && Math.abs(q.dy) > 18 && Math.abs(q.dy) > Math.abs(q.far) * .6;   // taken back: stay
+      aim = Math.min(S.length - 1, Math.max(0, q.from + (on ? -Math.sign(q.dy) : 0))); if (on && aim !== q.from) since = performance.now();
+      to(S[aim].b * vh, aim === q.from ? 260 : 620);
+    };
+    addEventListener('touchstart', down, {passive: true}); addEventListener('touchmove', move, {passive: false}); ['touchend', 'touchcancel'].forEach(e => addEventListener(e, up, {passive: true}));
+    if (window.visualViewport) visualViewport.addEventListener('resize', () => root.classList.toggle('zoomed', visualViewport.scale > 1.02));
+  }
   addEventListener('wheel', e => { if (glide && Math.abs(e.deltaY) > 3) { halt(); rest(); } }, {passive: true});   // not the last breath of a trackpad's momentum
   addEventListener('keydown', () => { if (glide) { halt(); rest(); } });
   addEventListener('scroll', () => {

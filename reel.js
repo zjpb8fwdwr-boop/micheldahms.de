@@ -18,7 +18,7 @@
     // moves from frame O (a homography in 0..1), which the reflection follows.
     const O = move.open, N = touch ? O + 1 : move.frames, clamp = (x, a, b) => Math.min(b, Math.max(a, x));
     const stick = lap.parentElement;
-    let cur = still ? N - 1 : 0, goal = cur, shown = -1, vis = false, rolling = false, raf = 0, last = 0;
+    let cur = still ? N - 1 : 0, goal = cur, shown = -1, vis = false, rolling = false, rush = false, raf = 0, last = 0;
     const open = () => shown >= O;
 
     // ---- right up to the display: amt runs 0..1 from wherever the camera is to frame F, the one in which the display is
@@ -81,7 +81,7 @@
     let loading = false;
     const load = () => {
       if (loading) return; loading = true; glow().catch(() => {});
-      const all = [...Array(N).keys()], order = touch ? all
+      const all = [...Array(N).keys()], order = touch ? [...new Set([0, 1, 2, 3, O, ...all])]
         : [...new Set([Math.round(cur), 0, O, N - 1, ...all.filter(anchor), ...all.filter(n => n % 4 === 0), ...all.filter(n => n % 2 === 0), ...all])];
       fill(order);
     };
@@ -100,12 +100,35 @@
       const b = maps.get(best);
       if (cv.width !== b.width) { cv.width = b.width; cv.height = b.height; }
       g.clearRect(0, 0, cv.width, cv.height); g.drawImage(b, 0, 0); shown = best;
-      lap.classList.add('drawn'); place(); state();
+      lap.classList.add('drawn'); place(); state(); haze();
     };
+    // ---- the same picture out of focus, for the flight into the display (scenes.js fades it in): small, blurred once
+    const sc = $('.soft'), sg = sc.getContext('2d', {willReadFrequently: true}); let later = 0;
+    const blur = () => {
+      if (!open() || !maps.has(shown)) return;
+      const w = sc.width, h = sc.height, r = move.rects[shown - O], R = 3, n = 2 * R + 1;
+      sg.clearRect(0, 0, w, h); sg.imageSmoothingQuality = 'high'; sg.drawImage(maps.get(shown), 0, 0, w, h);
+      sg.fillStyle = '#010102'; sg.fillRect(r[0] / 100 * w, r[1] / 100 * h, r[2] / 100 * w, r[3] / 100 * h);   // the display is off here
+      const im = sg.getImageData(0, 0, w, h), d = im.data; let a = new Float32Array(d.length), b = new Float32Array(d.length);
+      for (let i = 0; i < d.length; i += 4) { const k = d[i + 3] / 255; a[i] = d[i] * k; a[i + 1] = d[i + 1] * k; a[i + 2] = d[i + 2] * k; a[i + 3] = d[i + 3]; }
+      const pass = (len, lines, step, line) => {
+        for (let l = 0; l < lines; l++) for (let c = 0; c < 4; c++) {
+          const o = l * line + c, at = i => a[o + Math.min(len - 1, Math.max(0, i)) * step]; let sum = 0;
+          for (let i = -R; i <= R; i++) sum += at(i);
+          for (let i = 0; i < len; i++) { b[o + i * step] = sum / n; sum += at(i + R + 1) - at(i - R); }
+        }
+        [a, b] = [b, a];
+      };
+      for (let k = 0; k < 3; k++) { pass(w, h, 4, w * 4); pass(h, w, w * 4, 4); }
+      for (let i = 0; i < d.length; i += 4) { const k = a[i + 3] / 255 || 1; d[i] = a[i] / k; d[i + 1] = a[i + 1] / k; d[i + 2] = a[i + 2] / k; d[i + 3] = a[i + 3]; }
+      sg.putImageData(im, 0, 0); lap.classList.add('hazy');
+    };
+    const haze = () => { lap.classList.remove('hazy'); clearTimeout(later); if (open()) later = setTimeout(blur, 160); };
     const tick = now => {
       raf = 0; const dt = Math.min(50, now - last); last = now;
       if (rolling) {   // touch: 30 frames a second, waiting for a frame that is not there yet instead of skipping it
-        if (maps.has(Math.min(O, Math.floor(cur) + 1))) cur = Math.min(O, cur + dt * .03);
+        if (rush) cur = Math.min(O, cur + dt * .1);   // somebody is already scrolling on
+        else if (maps.has(Math.min(O, Math.floor(cur) + 1))) cur = Math.min(O, cur + dt * .03);
         goal = O; if (cur >= O) { rolling = false; rest(); }
       } else cur += (goal - cur) * (1 - Math.exp(-dt / 70));   // the wheel comes in steps, the camera glides
       if (Math.abs(goal - cur) < .02) cur = goal;
@@ -232,6 +255,7 @@ out vec2 at; void main() { vec2 q = vec2(gl_VertexID & 1, gl_VertexID >> 1) * 2.
     const early = () => { if (!navigator.connection?.saveData) (window.requestIdleCallback || setTimeout)(load); };
     document.readyState === 'complete' ? early() : addEventListener('load', early);
     let rolled = still;
+    if (window.scenes) { scenes.ready = open; scenes.hurry = () => { if (touch && !open()) { rolled = rush = true; if (!rolling && cur < O) rolling = true; } load(); wake(); }; }
     const roll = () => { if (touch && vis && !rolled && (!window.scenes || scenes.came('showreel') > .7)) { rolled = rolling = true; wake(); } };
     if (touch) addEventListener('scroll', roll, {passive: true});
     new IntersectionObserver(e => {

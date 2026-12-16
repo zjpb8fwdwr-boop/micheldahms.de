@@ -286,10 +286,10 @@ main.home{max-width:1120px;padding:0 0 80px}
 /* what flies past the camera must not make the page wider */
 html.flow,html.flow body,html.scenes,html.scenes body{overflow-x:clip;overflow-y:visible}
 
-/* touch: one swipe, one scene, by the browser's own snapping */
+/* touch: one swipe, one scene (scenes.js) */
 .home{position:relative}.probe{position:absolute;top:0;width:1px;height:100vh;height:100svh;visibility:hidden;pointer-events:none}
 .stop{position:absolute;left:0;top:0;width:1px;height:1px;scroll-snap-align:none}
-.scenes.snap{scroll-snap-type:y mandatory}.scenes.snap .stop{scroll-snap-align:start;scroll-snap-stop:always}
+.scenes.snap:not(.zoomed),.scenes.snap:not(.zoomed) *{touch-action:pan-x pinch-zoom}
 .flow.snap{scroll-snap-type:y proximity}.flow.snap [data-scene]{scroll-snap-align:center}
 .scenes.snap .srstick{--w:min(150vw,1300px,calc((100svh - 150px) * 1.5385));padding:0;width:100%}
 @media (max-width:760px){
@@ -312,19 +312,19 @@ html .home .skill{box-shadow:inset 0 1px 0 var(--edge),0 8px 20px rgba(0,0,0,.07
 /* phones: the soft light runs out before the browser's own bars */
 @media (pointer:coarse){.field::after{content:"";position:fixed;inset:0;background:linear-gradient(var(--bg),transparent 110px,transparent calc(100% - 110px),var(--bg))}}
 
-/* Command-Tab on the MacBook's display (scenes.js, dive): the app switcher, then the window of the next scene */
-.lap{--open:0}
+/* Command-Tab on the MacBook's display (scenes.js, dive): the app switcher, then the next scene on the whole display */
+.lap{--open:0;--soft:0}
+.lap .soft{opacity:0;visibility:hidden}.lap.switching .soft{visibility:visible}.lap.switching.hazy .soft{opacity:calc(var(--soft) * 2)}
+.lap.switching.hazy .shot,.lap.switching.hazy::after{opacity:calc(2 - var(--soft) * 2);transition:none}
 .desk{position:absolute;left:var(--sx);top:var(--sy);width:var(--sw);height:var(--sh);container-type:size;overflow:hidden;border-radius:1.1% / 1.6%;visibility:hidden;pointer-events:none;
-  --hud:0;--pick:0;--hb:rgba(44,45,51,.93);--hs:rgba(255,255,255,.17);--ht:#f5f5f7;--tb:#25262b;background:rgba(0,0,0,calc(var(--open) * .45))}
+  --hud:0;--pick:0;--hb:rgba(44,45,51,.93);--hs:rgba(255,255,255,.17);--ht:#f5f5f7;}
 .lap.switching .desk{visibility:visible}.lap.switching .hint,.lap.switching .ctl{visibility:hidden}
 .lap.open.live.switching .spill{opacity:calc(1 - var(--open) * .85);transition:none}
-.win{position:absolute;inset:5.5% 5%;border-radius:1.6cqw;opacity:calc(var(--open) * 2.2);transform:scale(calc(.88 + .12 * var(--open)));box-shadow:0 2.4cqw 6cqw rgba(0,0,0,.6),0 0 0 .12cqw rgba(255,255,255,.2);
-  background:linear-gradient(var(--tb) 6.3cqh,transparent 0),radial-gradient(60% 80% at 10% 0%,rgba(31,60,255,.16),transparent),radial-gradient(50% 70% at 100% 60%,rgba(107,61,255,.12),transparent),var(--bg)}
-.win i{position:absolute;top:2.2cqh;left:1.7cqw;width:1.25cqw;height:1.25cqw;border-radius:50%;background:#ff5f57}.win i:nth-child(2){left:3.6cqw;background:#febc2e}.win i:nth-child(3){left:5.5cqw;background:#28c840}
+.win{position:absolute;inset:0;opacity:var(--open);background:radial-gradient(60% 80% at 10% 0%,rgba(31,60,255,.16),transparent),radial-gradient(50% 70% at 100% 60%,rgba(107,61,255,.12),transparent),var(--bg)}
 .hud{--i:13cqw;--g:1.5cqw;position:absolute;left:50%;top:50%;display:flex;gap:var(--g);padding:2.4cqw 2.4cqw 5.4cqw;border-radius:3.4cqw;background:var(--hb);box-shadow:0 2cqw 5cqw rgba(0,0,0,.45),inset 0 0 0 .1cqw rgba(255,255,255,.16);
   opacity:var(--hud);transform:translate(-50%,-50%) scale(calc(.95 + .05 * var(--hud)))}
 .hud>b{position:absolute;left:1.5cqw;top:1.5cqw;width:calc(var(--i) + 1.8cqw);height:calc(var(--i) + 1.8cqw);border-radius:3.1cqw;background:var(--hs);transform:translateX(calc(var(--pick) * (var(--i) + var(--g))))}
 .task{position:relative;width:var(--i);height:var(--i)}.task svg,.task img{display:block;width:100%;height:100%;border-radius:22.6%}
 .task em{position:absolute;left:50%;top:calc(100% + 1.15cqw);transform:translateX(-50%);font-style:normal;font-weight:600;font-size:2.05cqw;line-height:1.2;white-space:nowrap;color:var(--ht);opacity:calc(1 - var(--pick))}.task+.task em{opacity:var(--pick)}
-@media (prefers-color-scheme:light){.desk{--hb:rgba(238,238,242,.94);--hs:rgba(0,0,0,.13);--ht:#1c1c1e;--tb:#e6e6ea}.win{background:linear-gradient(var(--tb) 6.3cqh,transparent 0),radial-gradient(60% 80% at 10% 0%,rgba(143,168,255,.16),transparent),var(--bg)}}
+@media (prefers-color-scheme:light){.desk{--hb:rgba(238,238,242,.94);--hs:rgba(0,0,0,.13);--ht:#1c1c1e}.win{background:radial-gradient(60% 80% at 10% 0%,rgba(143,168,255,.16),transparent),var(--bg)}}
 .scenes [data-scene=skills]{z-index:6}
