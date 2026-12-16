@@ -205,7 +205,7 @@ main.home{max-width:1120px;padding:0 0 80px}
 .lap.open::after{opacity:1}
 /* its controls: one line in the black bar under the picture, only up close, while asked for (reel.js) or paused */
 .lap{transform-origin:0 0;cursor:zoom-in;-webkit-tap-highlight-color:transparent}.showreel.near .srstick,.showreel.near .lap{cursor:zoom-out}
-.showreel .head{transition:opacity .5s ease}.showreel.near .head{opacity:0}
+.showreel .head{transition:opacity .5s ease}.showreel.near .head{opacity:0}.scenes .showreel:not(.near):has(.lap.switching) .head{opacity:var(--head,1);transition:none}
 .hint{position:absolute;left:var(--sx);width:var(--sw);top:calc(var(--sy) + var(--sh) * .87);text-align:center;font-size:clamp(11px,1.1vw,15px);font-weight:600;color:rgba(255,255,255,.72);
   opacity:0;transition:opacity .6s ease;pointer-events:none}
 .lap.open.live .hint{opacity:1}.lap.known .hint{opacity:0!important}
@@ -315,9 +315,11 @@ html .home .skill{box-shadow:inset 0 1px 0 var(--edge),0 8px 20px rgba(0,0,0,.07
 /* Command-Tab on the MacBook's display (scenes.js, dive): the app switcher, then the next scene on the whole display */
 .hold{display:none;position:absolute;left:50%;bottom:calc(26px + env(safe-area-inset-bottom));z-index:8;width:84px;height:3px;margin-left:-42px;border-radius:3px;overflow:hidden;background:rgba(127,127,135,.35);opacity:0;transition:opacity .45s ease;pointer-events:none;--p:0}
 .scenes .hold{display:block}.hold.on{opacity:1;transition-duration:.2s}.hold i{position:absolute;inset:0;border-radius:3px;background:var(--ink);transform:translateX(calc((var(--p) - 1) * 100%));transition:transform .12s linear}
-.lap{--open:0;--soft:0}
-.lap .soft{opacity:0;visibility:hidden}.lap.switching .soft{visibility:visible}.lap.switching.hazy .soft{opacity:calc(var(--soft) * 2)}
-.lap.switching.hazy .shot,.lap.switching.hazy::after{opacity:calc(2 - var(--soft) * 2);transition:none}
+.lap{--open:0;--sharp:1;--soft1:0;--soft2:0}
+/* sharp, a little soft, very soft: their shares always add up to one, so nothing darkens or shines through in between */
+.pics{position:absolute;inset:0}.lap.switching .pics{isolation:isolate}.lap .soft{opacity:0;visibility:hidden;mix-blend-mode:plus-lighter}.lap.switching.hazy .soft{visibility:visible}
+.lap.switching.hazy .soft1{opacity:var(--soft1)}.lap.switching.hazy .soft2{opacity:var(--soft2)}
+.lap.switching.hazy .shot,.lap.switching.hazy::after{opacity:var(--sharp);transition:none}
 .desk{position:absolute;left:var(--sx);top:var(--sy);width:var(--sw);height:var(--sh);container-type:size;overflow:hidden;border-radius:1.1% / 1.6%;visibility:hidden;pointer-events:none;
   --hud:0;--pick:0;--hb:rgba(44,45,51,.93);--hs:rgba(255,255,255,.17);--ht:#f5f5f7;}
 .lap.switching .desk{visibility:visible}.lap.switching .hint,.lap.switching .ctl{visibility:hidden}

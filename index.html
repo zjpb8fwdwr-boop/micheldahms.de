@@ -9,7 +9,7 @@
 <meta name="theme-color" content="#f3f2ee" media="(prefers-color-scheme: light)">
 <script src="lang.js?v=5"></script>
 <link rel="stylesheet" href="style.css?v=3">
-<link rel="stylesheet" href="home.css?v=19">
+<link rel="stylesheet" href="home.css?v=20">
 <link rel="stylesheet" href="light.css?v=9">
 </head>
 <body>
@@ -24,10 +24,10 @@
 
 <section class="showreel" data-scene="showreel" aria-labelledby="showreel"><div class="srstick wrap">
   <div class="head"><h2 id="showreel" data-i18n="srTitle">Showreel <span>2023.</span></h2></div>
-  <div class="lap muted paused" data-v="4" style="--sx:26.8%;--sy:9.033%;--sw:46.51%;--sh:46.963%">
-    <img class="first" src="reel/laptop/f00.webp?v=4" width="1600" height="1040" alt="" fetchpriority="high">
-    <canvas class="shot"></canvas><div class="spill" aria-hidden="true"><canvas class="sheen" width="960" height="360" aria-hidden="true"></canvas></div>
-    <canvas class="soft" width="400" height="260" aria-hidden="true"></canvas>
+  <div class="lap muted paused" data-v="5" style="--sx:26.8%;--sy:9.033%;--sw:46.51%;--sh:46.963%">
+    <img class="first" src="reel/laptop/f00.webp?v=5" width="1600" height="1040" alt="" fetchpriority="high">
+    <div class="pics"><canvas class="shot"></canvas><canvas class="soft soft1" width="400" height="260" aria-hidden="true"></canvas><canvas class="soft soft2" width="400" height="260" aria-hidden="true"></canvas></div>
+    <div class="spill" aria-hidden="true"><canvas class="sheen" width="960" height="360" aria-hidden="true"></canvas></div>
     <video src="reel/showreel-2023.mp4" muted playsinline loop preload="none" data-i18n-label="srVideo" aria-label="Showreel 2023 von Michel Dahms"></video>
     <div class="desk" aria-hidden="true">
       <div class="win"></div>
@@ -353,7 +353,7 @@ window.applyLang && applyLang();
   document.querySelectorAll('.reveal').forEach(el => still ? el.classList.add('in') : io.observe(el));
 })();
 </script>
-<script src="scenes.js?v=8"></script>
-<script src="reel.js?v=9"></script>
+<script src="scenes.js?v=9"></script>
+<script src="reel.js?v=10"></script>
 </body>
 </html>

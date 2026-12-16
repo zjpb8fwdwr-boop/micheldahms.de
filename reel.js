@@ -103,15 +103,16 @@
       lap.classList.add('drawn'); place(); state(); haze();
     };
     // ---- the same picture out of focus, for the flight into the display (scenes.js fades it in): small, blurred once
-    const sc = $('.soft'), sg = sc.getContext('2d', {willReadFrequently: true}); let later = 0;
+    const sc = $('.soft1'), sg = sc.getContext('2d', {willReadFrequently: true}), s2 = $('.soft2').getContext('2d'); let later = 0;
     const blur = () => {
       if (!open() || !maps.has(shown)) return;
-      const w = sc.width, h = sc.height, r = move.rects[shown - O], R = 3, n = 2 * R + 1;
+      const w = sc.width, h = sc.height, r = move.rects[shown - O];
       sg.clearRect(0, 0, w, h); sg.imageSmoothingQuality = 'high'; sg.drawImage(maps.get(shown), 0, 0, w, h);
       sg.fillStyle = '#010102'; sg.fillRect(r[0] / 100 * w, r[1] / 100 * h, r[2] / 100 * w, r[3] / 100 * h);   // the display is off here
       const im = sg.getImageData(0, 0, w, h), d = im.data; let a = new Float32Array(d.length), b = new Float32Array(d.length);
       for (let i = 0; i < d.length; i += 4) { const k = d[i + 3] / 255; a[i] = d[i] * k; a[i + 1] = d[i + 1] * k; a[i + 2] = d[i + 2] * k; a[i + 3] = d[i + 3]; }
-      const pass = (len, lines, step, line) => {
+      const pass = (len, lines, step, line, R) => {
+        const n = 2 * R + 1;
         for (let l = 0; l < lines; l++) for (let c = 0; c < 4; c++) {
           const o = l * line + c, at = i => a[o + Math.min(len - 1, Math.max(0, i)) * step]; let sum = 0;
           for (let i = -R; i <= R; i++) sum += at(i);
@@ -119,9 +120,12 @@
         }
         [a, b] = [b, a];
       };
-      for (let k = 0; k < 3; k++) { pass(w, h, 4, w * 4); pass(h, w, w * 4, 4); }
-      for (let i = 0; i < d.length; i += 4) { const k = a[i + 3] / 255 || 1; d[i] = a[i] / k; d[i + 1] = a[i + 1] / k; d[i + 2] = a[i + 2] / k; d[i + 3] = a[i + 3]; }
-      sg.putImageData(im, 0, 0); lap.classList.add('hazy');
+      const out = (to, R, times) => {
+        for (let k = 0; k < times; k++) { pass(w, h, 4, w * 4, R); pass(h, w, w * 4, 4, R); }
+        for (let i = 0; i < d.length; i += 4) { const k = a[i + 3] / 255 || 1; d[i] = a[i] / k; d[i + 1] = a[i + 1] / k; d[i + 2] = a[i + 2] / k; d[i + 3] = a[i + 3]; }
+        to.putImageData(im, 0, 0);
+      };
+      out(sg, 1, 2); out(s2, 3, 3); lap.classList.add('hazy');   // a little, then a lot
     };
     const haze = () => { lap.classList.remove('hazy'); clearTimeout(later); if (open()) later = setTimeout(blur, 160); };
     const tick = now => {
@@ -198,14 +202,14 @@
     // ---- its reflection: rendered once per field of the display (8 x 4) is what keys and aluminium really mirror of it,
     // sharp where the material is smooth and blurred where it is rough. Here every field gets the colour the video has there.
     const FRAG = `#version 300 es
-precision highp float; uniform float LOD; uniform sampler2D sheen, fields, film; in vec2 at; out vec4 o;
+precision highp float; uniform float LOD, BLUR; uniform sampler2D sheen, fields, film; in vec2 at; out vec4 o;
 void main() {
   vec3 light = vec3(0.); vec2 cell = clamp(at, vec2(.0022, .0056), vec2(.9978, .9944));
   for (int j = 0; j < 4; j++) for (int i = 0; i < 8; i++) {
     float share = texture(fields, (cell + vec2(i, j)) / vec2(8., 4.)).r;
     light += share * share * pow(textureLod(film, (vec2(i, j) + .5) / vec2(8., 4.), LOD).rgb, vec3(2.2));
   }
-  float s = texture(sheen, at).r; light *= pow(s, 2.7) * GAIN;
+  float s = textureLod(sheen, at, BLUR).r; light *= pow(s, 2.7) * GAIN;
   light = 1. - exp(-light); light = mix(light * 12.92, 1.055 * pow(light, vec3(1. / 2.4)) - .055, step(.0031308, light));
   o = vec4(light, max(light.r, max(light.g, light.b)));   // light is added, nothing is covered
 }`;
@@ -223,14 +227,16 @@ out vec2 at; void main() { vec2 q = vec2(gl_VertexID & 1, gl_VertexID >> 1) * 2.
       const tex = (n, name, im) => {
         gl.activeTexture(gl.TEXTURE0 + n); gl.bindTexture(gl.TEXTURE_2D, gl.createTexture()); gl.uniform1i(gl.getUniformLocation(p, name), n);
         [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T].forEach(k => gl.texParameteri(gl.TEXTURE_2D, k, gl.CLAMP_TO_EDGE));
-        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, im ? gl.LINEAR : gl.LINEAR_MIPMAP_LINEAR);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, name === 'fields' ? gl.LINEAR : gl.LINEAR_MIPMAP_LINEAR);
         if (im) gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, im);
+        if (name === 'sheen') gl.generateMipmap(gl.TEXTURE_2D);
       };
       tex(0, 'sheen', sheen); tex(1, 'fields', fields); tex(2, 'film');
-      const lod = gl.getUniformLocation(p, 'LOD'); gl.activeTexture(gl.TEXTURE2);
+      const lod = gl.getUniformLocation(p, 'LOD'), haze = gl.getUniformLocation(p, 'BLUR'); gl.activeTexture(gl.TEXTURE2);
       paint = () => {   // all at once, in the very callback of the new video frame, so the reflection never trails behind
         gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, v); gl.generateMipmap(gl.TEXTURE_2D);
-        gl.uniform1f(lod, Math.log2(v.videoWidth / 10)); gl.drawArrays(gl.TRIANGLES, 0, 3);
+        gl.uniform1f(lod, Math.log2(v.videoWidth / 10)); gl.uniform1f(haze, window.scenes ? scenes.blur * 4.5 : 0);   // out of focus together with the keys
+        gl.drawArrays(gl.TRIANGLES, 0, 3);
       };
       if (started) reflect();
     };

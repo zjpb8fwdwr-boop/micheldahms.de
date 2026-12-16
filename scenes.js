@@ -9,7 +9,7 @@
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches, root = document.documentElement, main = document.querySelector('main.home');
   const S = [...document.querySelectorAll('[data-scene]')].map(el => ({el, name: el.dataset.scene, body: el.querySelector(':scope > .srstick') || el}));
   const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), part = (x, a, b) => clamp((x - a) / (b - a)), soft = x => x * x * (3 - 2 * x);
-  const api = window.scenes = {on: false, off: () => false, reel: () => 0, came: () => 1, rest: () => null, ready: () => false, hurry: () => {}, hear: () => {}, away: () => 0};   // ready, hurry: reel.js, the lid; hear: its sound
+  const api = window.scenes = {on: false, off: () => false, reel: () => 0, came: () => 1, rest: () => null, ready: () => false, hurry: () => {}, hear: () => {}, away: () => 0, blur: 0};   // ready, hurry: reel.js, the lid; hear: its sound
   if (still || !S.length) return;
 
   // lengths in screens: how long a scene stays, and the flight to the next one
@@ -46,7 +46,7 @@
   const dive = x => {
     const on = !plain && x > .003 && x < .99;
     if (!on) {
-      if (diving) { diving = false; cover(false); lap.classList.remove('switching'); reel.body.style.transformOrigin = ''; next.body.style.clipPath = ''; next.el.style.setProperty('--fit', next.k.toFixed(4)); spread = 0; reel.was = next.was = undefined; show(); }   // --fit anew each time: Safari otherwise lets the running strips out of the window from the second flight on
+      if (diving) { diving = false; api.blur = 0; reel.el.style.setProperty('--head', 1); cover(false); lap.classList.remove('switching'); reel.body.style.transformOrigin = ''; next.body.style.clipPath = ''; next.el.style.setProperty('--fit', next.k.toFixed(4)); spread = 0; reel.was = next.was = undefined; show(); }   // --fit anew each time: Safari otherwise lets the running strips out of the window from the second flight on
       return;
     }
     if (!diving) {
@@ -66,7 +66,10 @@
     const open = soft(part(x, .345, .385));
     tell(desk, '--hud', (soft(part(x, .03, .09)) * (1 - soft(part(x, .335, .375)))).toFixed(3)); tell(desk, '--pick', soft(part(x, .2, .245)).toFixed(3));
     tell(lap, '--open', open.toFixed(4)); cover(open >= 1);
-    tell(lap, '--soft', soft(part(x, .38, .7)).toFixed(3));   // the laptop goes out of focus, the display stays sharp
+    // the laptop goes out of focus from the moment the camera sets off, the headline beside it leaves; the display stays sharp
+    const f = part(x, .015, .46), s1 = soft(part(f, 0, .42)), s2 = soft(part(f, .3, 1));
+    tell(lap, '--sharp', (1 - s1).toFixed(3)); tell(lap, '--soft1', (s1 * (1 - s2)).toFixed(3)); tell(lap, '--soft2', (s1 * s2).toFixed(3)); api.blur = f;
+    tell(reel.el, '--head', (1 - soft(part(f, .2, .85))).toFixed(3));
     // the scene on the display
     const fill = Math.max(rw / vw, rh / vh), c = Math.pow(fill, 1 - k);
     if (!spread) {   // the scene's strips reach both edges of the window, which is wider than the screen in relation
