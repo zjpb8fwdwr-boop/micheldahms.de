@@ -46,7 +46,7 @@
       if (near) {
         size(); rest(); lap.classList.add('known');
         const r = pin.getBoundingClientRect(), d = lap.getBoundingClientRect(), q = move.rects[Math.max(0, shown - O)];
-        nearY = scrollY + (touch ? d.top + (q[1] + q[3] / 2) / 100 * lap.clientHeight - innerHeight / 2 : r.top > 0 ? r.top : Math.min(0, r.bottom - innerHeight));
+        nearY = window.scenes && scenes.on ? clamp(scrollY, ...scenes.rest('showreel')) : scrollY + (touch ? d.top + (q[1] + q[3] / 2) / 100 * lap.clientHeight - innerHeight / 2 : r.top > 0 ? r.top : Math.min(0, r.bottom - innerHeight));
         if (Math.abs(nearY - scrollY) > 2) scrollTo({top: nearY, behavior: still ? 'auto' : 'smooth'});
       }
       if (still) amt = to;
@@ -120,6 +120,7 @@
     const wake = () => { if (!raf) { if (performance.now() - last > 100) last = performance.now() - 16; raf = requestAnimationFrame(tick); } };
     const scrub = () => {
       if (still || touch) return wake();
+      if (window.scenes && scenes.on) { goal = scenes.reel() * (N - 1); return wake(); }   // scenes.js runs the camera through the page
       const r = pin.getBoundingClientRect(), vh = innerHeight, lead = vh * .2;
       goal = clamp((lead - r.top) / (pin.offsetHeight - vh + lead) / .94, 0, 1) * (N - 1); wake();
     };
@@ -129,11 +130,12 @@
     const state = () => {
       lap.classList.toggle('open', open());
       if (cur > O * .4 && v.preload !== 'auto') v.preload = 'auto';
-      if (open() && vis && v.paused && !stopped) {
+      const seen = vis && !(window.scenes && scenes.off('showreel'));
+      if (open() && seen && v.paused && !stopped) {
         if (!started) { started = true; v.currentTime = 20; }   // starts on the very picture that is rendered on the display
         v.play().catch(() => {});
       }
-      if ((!open() || !vis) && !v.paused) v.pause();
+      if ((!open() || !seen) && !v.paused) v.pause();
     };
     v.addEventListener('playing', () => { lap.classList.add('live'); mirror(); });
     v.addEventListener('playing', () => setTimeout(() => lap.classList.add('known'), 4500), {once: true});   // the hint under the picture has been read
@@ -236,6 +238,7 @@ out vec2 at; void main() { vec2 q = vec2(gl_VertexID & 1, gl_VertexID >> 1) * 2.
       state(); scrub();
     }, {threshold: touch ? .5 : .2}).observe(lap);
     if (!touch) addEventListener('scroll', scrub, {passive: true});
+    addEventListener('scene', () => { state(); if (window.scenes && scenes.off('showreel')) go(false); });
     scrub();
   }).catch(() => {});
 })();

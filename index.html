@@ -9,20 +9,20 @@
 <meta name="theme-color" content="#f3f2ee" media="(prefers-color-scheme: light)">
 <script src="lang.js?v=5"></script>
 <link rel="stylesheet" href="style.css?v=3">
-<link rel="stylesheet" href="home.css?v=13">
+<link rel="stylesheet" href="home.css?v=14">
 <link rel="stylesheet" href="light.css?v=9">
 </head>
 <body>
 <div class="field" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
 <main class="home">
 
-<section class="hero wrap">
+<section class="hero wrap" data-scene="hero">
   <span class="badge">Motion Design · Video · Apps</span>
   <h1 class="name" aria-label="Michel Dahms"><span class="w" data-split>Michel</span> <span class="w w2" data-split>Dahms</span></h1>
   <p class="line">Ich bringe <span class="swap" aria-live="polite"><span class="on">Bilder</span><span>Marken</span><span>Ideen</span><span>Kampagnen</span><span>Apps</span></span> in Bewegung.</p>
 </section>
 
-<section class="showreel" aria-labelledby="showreel"><div class="srstick wrap">
+<section class="showreel" data-scene="showreel" aria-labelledby="showreel"><div class="srstick wrap">
   <div class="head"><h2 id="showreel" data-i18n="srTitle">Showreel <span>2023.</span></h2></div>
   <div class="lap muted paused" data-v="4" style="--sx:26.8%;--sy:9.033%;--sw:46.51%;--sh:46.963%">
     <img class="first" src="reel/laptop/f00.webp?v=4" width="1600" height="1040" alt="" fetchpriority="high">
@@ -37,6 +37,7 @@
   </div>
 </div></section>
 
+<div class="scene" data-scene="skills">
 <section aria-labelledby="skills">
   <div class="head wrap reveal">
     <h2 id="skills" data-i18n="skills">Was ich mache. <span>Ein grober Überblick.</span></h2>
@@ -108,7 +109,9 @@
   </div>
 </div>
 
-<section class="wrap" aria-labelledby="apps">
+</div>
+
+<section class="wrap" data-scene="app" aria-labelledby="apps">
   <div class="head reveal"><h2 id="apps" data-i18n="now">Woran ich gerade arbeite.</h2></div>
   <article class="glass appcase spot reveal">
     <div>
@@ -121,7 +124,7 @@
   </article>
 </section>
 
-<section class="wrap">
+<section class="wrap" data-scene="contact">
   <div class="glass cta spot reveal">
     <h2 data-i18n="write">Schreib mir.</h2>
     <p data-i18n="writeSub">Zur App, zu Motion Design oder einfach so.</p>
@@ -156,7 +159,7 @@ window.applyLang && applyLang();
   const words = [...document.querySelectorAll('.swap span')];
   let i = 0;
   const swap = document.querySelector('.swap');
-  const fit = el => swap.style.width = el.getBoundingClientRect().width + 'px';
+  const fit = el => swap.style.width = el.offsetWidth + 'px';
   document.fonts.ready.then(() => fit(words[0])); addEventListener('resize', () => fit(words[i]));
   if (!still) setInterval(() => {
     const cur = words[i], next = words[(i + 1) % words.length];
@@ -240,7 +243,7 @@ window.applyLang && applyLang();
       B.push([rr * Math.cos(2 * t) / 3.2, -Math.sin(3 * t) / 3.2, rr * Math.sin(2 * t) / 3.2]);
     }
     let W = 0, H = 0, on = true, t0 = performance.now();
-    const size = () => { const r = cv.getBoundingClientRect(), dp = devicePixelRatio || 1; W = r.width; H = r.height; cv.width = W * dp; cv.height = H * dp; g.setTransform(dp, 0, 0, dp, 0, 0); };
+    const size = () => { const dp = devicePixelRatio || 1; W = cv.clientWidth; H = cv.clientHeight; cv.width = W * dp; cv.height = H * dp; g.setTransform(dp, 0, 0, dp, 0, 0); };
     size(); addEventListener('resize', size);
     new IntersectionObserver(e => on = e[0].isIntersecting).observe(cv);
     const hi = getComputedStyle(document.documentElement).getPropertyValue('--hi').trim() || '#5e9eff', dark = matchMedia('(prefers-color-scheme: dark)');
@@ -278,7 +281,7 @@ window.applyLang && applyLang();
     let want = still ? N - 1 : 0, shown = -1, loaded = false, ready = 0, seen = false, played = false;
     const src = n => `pasapas/seq/f${String(n).padStart(2, '0')}.webp`;
     const draw = () => {
-      const im = img[want]; if (!im || !im.complete || !im.naturalWidth || shown === want) return;
+      const im = img[want]; if (!im || !im.naturalWidth || shown === want) return;
       if (cv.width !== im.naturalWidth) { cv.width = im.naturalWidth; cv.height = im.naturalHeight; }
       g.clearRect(0, 0, cv.width, cv.height); g.drawImage(im, 0, 0); shown = want;
     };
@@ -292,16 +295,20 @@ window.applyLang && applyLang();
       if (loaded) return; loaded = true;
       const order = [want, ...Array.from({length: N}, (_, n) => n).filter(n => n !== want)];
       order.forEach(n => { const im = new Image(); im.decoding = 'async';
-        im.onload = im.onerror = () => { ready++; if (n === want) draw(); if (touch && !still) play(); };
-        im.src = src(n); img[n] = im; });
+        im.src = src(n); im.decode().catch(() => {}).then(() => { img[n] = im; ready++; if (n === want) draw(); if (touch && !still) play(); }); });
     };
     const onScroll = () => {
       if (still || touch) return;
       const r = seq.getBoundingClientRect(), vh = innerHeight;
-      const p = Math.min(1, Math.max(0, (vh - r.top) / (vh * .55 + r.height * .35)));
+      const x = window.scenes && scenes.on ? scenes.came('app') : 0;
+      const p = x ? Math.min(1, Math.max(0, (x - .45) / .55)) : window.scenes && scenes.on ? 0 : Math.min(1, Math.max(0, (vh - r.top) / (vh * .55 + r.height * .35)));
       want = Math.round(p * (N - 1)); draw();
     };
-    new IntersectionObserver(e => { if (e[0].isIntersecting) { load(); onScroll(); } }, {rootMargin: '800px 0px'}).observe(seq);
+    // in the pinned flight (scenes.js) everything is always "in view": there the pictures are fetched two scenes ahead
+    const due = () => !(window.scenes && scenes.on) || !scenes.off('skills') || !scenes.off('app') || scenes.reel() > .5;
+    let inView = false; const get = () => { if (inView && due()) { load(); onScroll(); } };
+    new IntersectionObserver(e => { inView = e[0].isIntersecting; get(); }, {rootMargin: '800px 0px'}).observe(seq);
+    if (!loaded) addEventListener('scroll', get, {passive: true});
     if (touch && !still) new IntersectionObserver((e, o) => { if (e[0].isIntersecting) { seen = true; play(); o.disconnect(); } }, {threshold: .6}).observe(seq);
     else addEventListener('scroll', () => requestAnimationFrame(onScroll), {passive: true});
   }
@@ -329,6 +336,7 @@ window.applyLang && applyLang();
   document.querySelectorAll('.reveal').forEach(el => still ? el.classList.add('in') : io.observe(el));
 })();
 </script>
-<script src="reel.js?v=3"></script>
+<script src="scenes.js?v=1"></script>
+<script src="reel.js?v=4"></script>
 </body>
 </html>
