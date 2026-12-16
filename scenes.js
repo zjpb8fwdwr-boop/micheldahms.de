@@ -9,7 +9,7 @@
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches, root = document.documentElement, main = document.querySelector('main.home');
   const S = [...document.querySelectorAll('[data-scene]')].map(el => ({el, name: el.dataset.scene, body: el.querySelector(':scope > .srstick') || el}));
   const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), part = (x, a, b) => clamp((x - a) / (b - a)), soft = x => x * x * (3 - 2 * x);
-  const api = window.scenes = {on: false, off: () => false, reel: () => 0, came: () => 1, rest: () => null, ready: () => false, hurry: () => {}};   // ready, hurry: reel.js, the lid
+  const api = window.scenes = {on: false, off: () => false, reel: () => 0, came: () => 1, rest: () => null, ready: () => false, hurry: () => {}, hear: () => {}, away: () => 0};   // ready, hurry: reel.js, the lid; hear: its sound
   if (still || !S.length) return;
 
   // lengths in screens: how long a scene stays, and the flight to the next one
@@ -86,7 +86,7 @@
   api.follow = () => { if (diving) dive(part(y, reel.c, reel.d)); };   // the laptop moved by itself
 
   let y = 0, last = 0, raf = 0, pace = 0, waiting = 0;
-  const show = () => { S.forEach(s => put(s, part(y, s.a, s.b), s.name === 'contact' ? 0 : part(y, s.c, s.d))); dive(part(y, reel.c, reel.d)); };
+  const show = () => { S.forEach(s => put(s, part(y, s.a, s.b), s.name === 'contact' ? 0 : part(y, s.c, s.d))); dive(part(y, reel.c, reel.d)); api.hear(); };
 
   // without the pinned flight: sections rise out of the depth at the bottom and pass by at the top
   const flow = () => S.forEach(s => {
@@ -205,6 +205,7 @@
     if (fits && touch) rest();
     if (before !== fits) setTimeout(() => dispatchEvent(new Event('scroll')), 0);
   };
+  api.away = () => Math.max(part(y, reel.c, reel.d), 1 - part(y, reel.a, reel.b));   // how far the camera is from the showreel, either way
   api.diving = () => diving;
   api.covered = () => covered;
   api.off = n => api.on && !!by(n).off;

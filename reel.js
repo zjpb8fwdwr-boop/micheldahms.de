@@ -153,7 +153,7 @@
     const state = () => {
       lap.classList.toggle('open', open());
       if (cur > O * .4 && v.preload !== 'auto') v.preload = 'auto';
-      const seen = vis && !(window.scenes && (scenes.off('showreel') || scenes.covered && scenes.covered()));
+      const seen = window.scenes && scenes.on ? !scenes.off('showreel') && !(v.muted && scenes.covered()) : vis;   // with sound it plays on until it has faded out; in the flight it is larger than the screen, so vis says nothing there
       if (open() && seen && v.paused && !stopped) {
         if (!started) { started = true; v.currentTime = 20; }   // starts on the very picture that is rendered on the display
         v.play().catch(() => {});
@@ -162,6 +162,38 @@
     };
     v.addEventListener('playing', () => { lap.classList.add('live'); mirror(); });
     v.addEventListener('playing', () => setTimeout(() => lap.classList.add('known'), 4500), {once: true});   // the hint under the picture has been read
+
+    // ---- its sound: the further the camera is away, the more muffled (two low-passes, 24 dB) and the quieter, both ways.
+    // Set up with the first tap on the sound button, because browsers start audio only then; without it the plain volume fades.
+    let ac = null, wired = null;
+    const away = () => {
+      if (window.scenes && scenes.on) return scenes.away();
+      const r = lap.getBoundingClientRect(), seen = Math.max(0, Math.min(innerHeight, r.bottom) - Math.max(0, r.top)) / Math.min(innerHeight, r.height || 1), end = touch ? .55 : .25;
+      return 1 - clamp((seen - end) / (.95 - end), 0, 1);
+    };
+    const hear = () => {
+      if (v.muted && !wired) return;
+      const x = away(), loud = v.muted ? 0 : Math.cos(Math.PI / 2 * clamp((x - .22) / .7, 0, 1)), hz = 20000 * Math.pow(.009, clamp(x / .8, 0, 1));
+      if (!wired) { v.volume = loud; return; }
+      const t = ac.currentTime; wired.low.forEach(f => f.frequency.setTargetAtTime(Math.min(hz, ac.sampleRate / 2.1), t, .03)); wired.gain.gain.setTargetAtTime(loud, t, .03);
+    };
+    const wire = () => {
+      try { if (navigator.audioSession) navigator.audioSession.type = v.muted ? 'auto' : 'playback'; } catch {}   // iPhone: also with the ring switch on silent, as videos do
+      const A = window.AudioContext || window.webkitAudioContext; if (!A || v.muted) return;
+      ac = ac || new A();
+      Promise.resolve(ac.state === 'running' || ac.resume()).then(() => {
+        if (wired || ac.state !== 'running') return;
+        const low = [ac.createBiquadFilter(), ac.createBiquadFilter()], gain = ac.createGain();
+        low.forEach((f, i) => { f.type = 'lowpass'; f.Q.value = i ? 2.3 : -5.3; f.frequency.value = 20000; });   // in dB: together a Butterworth of 4th order
+        ac.createMediaElementSource(v).connect(low[0]).connect(low[1]).connect(gain).connect(ac.destination);
+        v.volume = 1; wired = {low, gain}; hear();
+      }).catch(() => {});
+    };
+    const revive = () => { if (wired && ac.state !== 'running' && !document.hidden) ac.resume().catch(() => {}); };   // after a call or from the background
+    ['pointerup', 'visibilitychange'].forEach(e => document.addEventListener(e, revive)); v.addEventListener('playing', () => { revive(); hear(); });
+    v.addEventListener('volumechange', () => { if (wired) hear(); });
+    addEventListener('scroll', () => { if (!(window.scenes && scenes.on)) hear(); }, {passive: true});
+    if (window.scenes) scenes.hear = hear;
 
     // ---- its reflection: rendered once per field of the display (8 x 4) is what keys and aluminium really mirror of it,
     // sharp where the material is smooth and blurred where it is rough. Here every field gets the colour the video has there.
@@ -237,7 +269,7 @@ out vec2 at; void main() { vec2 q = vec2(gl_VertexID & 1, gl_VertexID >> 1) * 2.
     addEventListener('scroll', () => { if (to && performance.now() - since > 1100 && Math.abs(scrollY - nearY) > (touch ? 140 : 80)) go(false); else if (amt) wake(); }, {passive: true});
     $('.hint').textContent = touch ? say('srTap', 'Antippen für Ton') : say('srClick', 'Klicken für Ton');
     snd.addEventListener('click', () => {
-      v.muted = !v.muted;
+      v.muted = !v.muted; wire();
       if (!v.muted) {
         stopped = false;
         if (!heard) { heard = started = true; v.currentTime = 0; }   // the first time: from the start
