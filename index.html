@@ -9,8 +9,8 @@
 <meta name="theme-color" content="#f3f2ee" media="(prefers-color-scheme: light)">
 <script src="lang.js?v=3"></script>
 <link rel="stylesheet" href="style.css?v=3">
-<link rel="stylesheet" href="home.css?v=8">
-<link rel="stylesheet" href="light.css?v=8">
+<link rel="stylesheet" href="home.css?v=10">
+<link rel="stylesheet" href="light.css?v=9">
 </head>
 <body>
 <div class="field" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
@@ -24,7 +24,7 @@
 
 <section class="showreel" aria-labelledby="showreel" hidden><div class="srstick wrap">
   <div class="head"><h2 id="showreel" data-i18n="srTitle">Showreel <span>2023.</span></h2></div>
-  <div class="lap" data-frames="60" data-v="2" style="--sx:26.799%;--sy:9.034%;--sw:46.511%;--sh:46.962%"><canvas></canvas><video src="reel/showreel-2023.mp4" poster="reel/showreel-2023.jpg" muted playsinline loop preload="none" data-i18n-label="srVideo" aria-label="Showreel 2023 von Michel Dahms"></video></div>
+  <div class="lap" data-v="4" style="--sx:26.799%;--sy:9.034%;--sw:46.511%;--sh:46.962%"><canvas class="shot"></canvas><div class="spill" aria-hidden="true"><canvas width="96" height="62"></canvas></div><video src="reel/showreel-2023.mp4" poster="reel/showreel-2023.jpg" muted playsinline loop preload="none" data-i18n-label="srVideo" aria-label="Showreel 2023 von Michel Dahms"></video></div>
   <div class="srbar"><button type="button" class="glass pill sound" data-i18n="srSound">Mit Ton ansehen</button></div>
 </div></section>
 
@@ -265,21 +265,44 @@ window.applyLang && applyLang();
   // comes into view); on the last frame the real video lies exactly over the rendered display and plays muted.
   // The section stays hidden until the reel file is actually on the server.
   const lap = document.querySelector('.lap');
-  if (lap) fetch(lap.querySelector('video').getAttribute('src'), {method: 'HEAD'}).then(r => { if (r.ok) { lap.closest('.showreel').hidden = false; reel(); } }).catch(() => {});
-  function reel() {
-    const v = lap.querySelector('video'), btn = document.querySelector('.showreel .sound'), cv = lap.querySelector('canvas'), g = cv.getContext('2d');
-    const N = +lap.dataset.frames, img = [], touch = matchMedia('(max-width: 760px), (pointer: coarse)').matches;
+  if (lap) Promise.all([fetch(lap.querySelector('video').getAttribute('src'), {method: 'HEAD'}), fetch(`reel/laptop/move.json?v=${lap.dataset.v}`).then(r => r.json())])
+    .then(([r, move]) => { if (r.ok) { lap.closest('.showreel').hidden = false; reel(move); } }).catch(() => {});
+  function reel(move) {
+    // frames 0..O: the lid opens; O..N-1 (desktop only): the camera moves in on the display, the keyboard leaves at the bottom.
+    // move.rects: the display's rectangle (x, y, w, h in % of the frame) for frames O..N-1, the video follows it.
+    // move.deck: how the keyboard plane moves from frame O (a homography in 0..1), the video's reflection follows that.
+    const v = lap.querySelector('video'), btn = document.querySelector('.showreel .sound'), cv = lap.querySelector('.shot'), g = cv.getContext('2d');
+    const touch = matchMedia('(max-width: 760px), (pointer: coarse)').matches, sp = lap.querySelector('.spill canvas'), sg = sp.getContext('2d');
+    const O = move.open, N = touch ? O + 1 : move.frames, img = [];
     let want = still ? N - 1 : 0, shown = -1, loaded = false, ready = 0, vis = false, played = false;
     const src = n => `reel/laptop/f${String(n).padStart(2, '0')}.webp?v=${lap.dataset.v}`;
-    const open = () => want >= N - 1;
+    const open = () => want >= O;
+    const place = () => {
+      const i = Math.max(0, shown - O), [a, b, c, d, e, f, p, q] = move.deck[i], w = lap.clientWidth, h = lap.clientHeight;
+      ['--sx', '--sy', '--sw', '--sh'].forEach((k, n) => lap.style.setProperty(k, move.rects[i][n] + '%'));
+      sp.style.transform = `matrix3d(${[a, d * h / w, 0, p / w, b * w / h, e, 0, q / h, 0, 0, 1, 0, c * w, f * h, 0, 1].map(n => +n.toFixed(7))})`;
+    };
+    addEventListener('resize', () => { if (shown >= 0) place(); });
+    // the same video once more, upside down and tiny (so it comes out soft), lying on the keyboard through the rendered light mask
+    let mirroring = false;
+    const mirror = () => {
+      if (!open() || !vis || v.paused) { mirroring = false; return; }
+      const w = sp.width, h = sp.height, y0 = .56 * h, y1 = .97 * h;
+      sg.setTransform(1, 0, 0, -1, 0, y0 + y1); sg.drawImage(v, .16 * w, y0, .68 * w, y1 - y0);
+      v.requestVideoFrameCallback ? v.requestVideoFrameCallback(mirror) : requestAnimationFrame(mirror);
+    };
+    const startMirror = () => { if (!mirroring && open() && vis && !v.paused) { mirroring = true; mirror(); } };
+    v.addEventListener('playing', startMirror);
     const draw = () => {
       const im = img[want]; if (im && im.complete && im.naturalWidth && shown !== want) {
         if (cv.width !== im.naturalWidth) { cv.width = im.naturalWidth; cv.height = im.naturalHeight; }
         g.clearRect(0, 0, cv.width, cv.height); g.drawImage(im, 0, 0); shown = want;
+        place();
       }
       lap.classList.toggle('open', open());
       if (open() && vis && v.paused && !v.dataset.stopped) { if (!v.dataset.started) { v.dataset.started = 1; v.currentTime = 20; } v.play().catch(() => {}); }
       if (!open() && !v.paused && v.muted) v.pause();
+      startMirror();
     };
     const run = () => {
       if (played || ready < N || !vis) return; played = true;
@@ -295,22 +318,27 @@ window.applyLang && applyLang();
         im.src = src(n); img[n] = im;
       });
     };
+    const pin = lap.closest('.showreel');
     const scrub = () => {
       if (still || touch) return draw();
-      const pin = lap.closest('.showreel'), r = pin.getBoundingClientRect(), vh = innerHeight, lead = vh * .2;
+      const r = pin.getBoundingClientRect(), vh = innerHeight, lead = vh * .2;
       const p = Math.min(1, Math.max(0, (lead - r.top) / (pin.offsetHeight - vh + lead)));
-      want = Math.round(Math.min(1, p / .92) * (N - 1)); draw();
+      want = Math.round(Math.min(1, p / .94) * (N - 1)); draw();
     };
     new IntersectionObserver(e => { if (e[0].isIntersecting) load(); }, {rootMargin: '900px 0px'}).observe(lap);
     new IntersectionObserver(e => { vis = e[0].isIntersecting; if (!vis && !v.paused) v.pause(); if (touch) run(); scrub(); }, {threshold: touch ? .5 : .2}).observe(lap);
     if (!touch) addEventListener('scroll', () => requestAnimationFrame(scrub), {passive: true});
     btn.addEventListener('click', () => {
       const on = v.muted;
-      if (on) { want = N - 1; draw(); }
+      if (on) {
+        if (touch || still) { want = N - 1; draw(); }
+        else scrollTo({top: pin.getBoundingClientRect().top + scrollY + pin.offsetHeight - innerHeight, behavior: 'smooth'});   // all the way in
+      }
       v.muted = !on; if (on) { v.currentTime = 0; v.play().catch(() => {}); }
       btn.textContent = window.t(on ? 'srMute' : 'srSound') || (on ? 'Ton aus' : 'Mit Ton ansehen'); btn.classList.toggle('on', on);
     });
   }
+
 
   const seq = document.querySelector('.seq');
   if (seq) {

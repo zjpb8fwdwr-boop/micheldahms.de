@@ -180,12 +180,17 @@ main.home{max-width:1120px;padding:0 0 80px}
 
 /* showreel in a MacBook that opens while scrolling (pure CSS 3D, --p from the script) */
 .showreel[hidden]{display:none}
-.showreel{height:200vh;height:200svh;margin-top:-6vh}
+.showreel{height:300vh;height:300svh;margin-top:-6vh}
 .srstick{--w:min(1300px,110vw,calc((100svh - 150px) * 1.5385));overflow:clip;position:sticky;top:0;height:100vh;height:100svh;display:flex;flex-direction:column;justify-content:center;align-items:center}
 .showreel .head{justify-content:center;text-align:center;margin:0 0 12px;position:relative;z-index:1}
 /* the rendered laptop (1600x1040 frames); the video sits on the display's rectangle of the last frame */
 .lap{position:relative;width:var(--w);aspect-ratio:1600/1040}
 .lap canvas{position:absolute;inset:0;width:100%;height:100%}
+/* the reel's reflection: shows only where the rendered display light falls, fades in once the video runs */
+.spill{position:absolute;inset:0;overflow:hidden;mix-blend-mode:screen;opacity:0;transition:opacity .5s ease;pointer-events:none;
+  -webkit-mask-image:linear-gradient(#000 93%,transparent);mask-image:linear-gradient(#000 93%,transparent)}
+.lap.open .spill{opacity:.8}
+.spill canvas{transform-origin:0 0;-webkit-mask:url(reel/laptop/light.webp) 0 0/100% 100% no-repeat;mask:url(reel/laptop/light.webp) 0 0/100% 100% no-repeat}
 .lap video{position:absolute;left:var(--sx);top:var(--sy);width:var(--sw);height:var(--sh);object-fit:contain;background:#000;
   border-radius:1.1% / 1.6%;opacity:0;transition:opacity .5s ease}
 .lap.open video{opacity:1}
