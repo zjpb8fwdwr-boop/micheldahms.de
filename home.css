@@ -166,16 +166,18 @@ main.home{max-width:1120px;padding:0 0 80px}
 .chip{padding:11px 18px;border-radius:999px;font-weight:650;font-size:15px;white-space:nowrap}
 @keyframes marquee{to{transform:translateX(calc(-1 * var(--set,50%)))}}
 
-/* the app */
-.appcase{display:grid;grid-template-columns:1.1fr 1fr;gap:28px;align-items:center;padding:clamp(22px,4vw,40px);border-radius:34px;overflow:hidden}
-.appcase .meta{display:flex;gap:16px;align-items:center;margin-bottom:16px}
+/* the apps, side by side */
+.apps{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.appcase{display:flex;flex-direction:column;gap:18px;padding:clamp(20px,2.6vw,30px);border-radius:34px;overflow:hidden}
+.appcase>*{position:relative}   /* above the sheen of the glass, which would wash the text out */
+.appcase .meta{display:flex;gap:16px;align-items:center}
 .appcase .meta img{width:68px;height:68px;border-radius:16px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
-.appcase h3{font-size:clamp(28px,4vw,40px);margin:0;letter-spacing:-.02em}
+.appcase h3{font-size:clamp(26px,3.2vw,34px);line-height:1.2;margin:0;letter-spacing:-.02em}
 .appcase .meta span{color:var(--muted);font-size:15px}
-.appcase p{color:var(--muted);margin:0 0 18px}
-.appcase .links{display:flex;gap:10px;flex-wrap:wrap}
+.appcase p{color:var(--muted);font-size:16px;line-height:1.5;margin:0 0 12px}.appcase p:last-child{margin:0}
+.appcase .links{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
 .pill{padding:11px 18px;border-radius:999px;font-weight:700;font-size:15px;text-decoration:none;color:var(--ink)}
-.seq{position:relative;aspect-ratio:3/2}
+.seq{position:relative;width:100%;aspect-ratio:3/2;max-height:31svh}
 .seq canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
 
 /* showreel in a MacBook that opens while scrolling (pure CSS 3D, --p from the script) */
@@ -250,7 +252,7 @@ main.home{max-width:1120px;padding:0 0 80px}
 .reveal.in{opacity:1;transform:none}
 
 @media (max-width:760px){
-  .appcase{grid-template-columns:1fr}
+  .apps{grid-template-columns:1fr}
   .arrows{display:none}
 }
 @media (prefers-reduced-motion:reduce){
@@ -292,9 +294,16 @@ html.flow,html.flow body,html.scenes,html.scenes body{overflow-x:clip;overflow-y
 .flow.snap{scroll-snap-type:y proximity}.flow.snap [data-scene]{scroll-snap-align:center}
 .scenes.snap .srstick{--w:min(150vw,1300px,calc((100svh - 150px) * 1.5385));padding:0;width:100%}
 @media (max-width:760px){
-  .scenes .appcase{gap:14px;padding:20px}.scenes .appcase p{font-size:15.5px;line-height:1.45;margin-bottom:12px}
-  .scenes .appcase .meta{margin-bottom:12px}.scenes .appcase .meta img{width:56px;height:56px;border-radius:13px}
-  .scenes .seq{aspect-ratio:auto;height:min(24svh,62vw)}
+  .scenes .appcase{gap:14px;padding:20px}.scenes .appcase p{font-size:15.5px;line-height:1.45}
+  .scenes .appcase .meta img{width:56px;height:56px;border-radius:13px}
+  .scenes .seq{max-height:24svh}
+}
+/* phones: the apps lie next to each other like the skill cards, one swipe sideways apart */
+@media (max-width:760px) and (pointer:coarse){
+  .apps{display:flex;gap:12px;margin:0 calc(-1 * var(--gut));padding:0 var(--gut) 26px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:0 var(--gut);scrollbar-width:none}
+  .apps::-webkit-scrollbar{display:none}
+  .apps .appcase{flex:0 0 calc(100% - 22px);scroll-snap-align:start}
+  .appcase .links{gap:8px}.appcase .pill{padding:11px 12px}
 }
 
 /* ---- cheap to draw: everything that moves while scrolling is moved by the graphics chip, nothing is blurred live */

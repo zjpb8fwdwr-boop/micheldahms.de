@@ -7,9 +7,9 @@
 <meta name="description" content="Michel Dahms: Motion Design, Video und Postproduktion, 3D und kleine Apps.">
 <meta name="theme-color" content="#0b0e1c" media="(prefers-color-scheme: dark)">
 <meta name="theme-color" content="#f3f2ee" media="(prefers-color-scheme: light)">
-<script src="lang.js?v=6"></script>
+<script src="lang.js?v=7"></script>
 <link rel="stylesheet" href="style.css?v=3">
-<link rel="stylesheet" href="home.css?v=23">
+<link rel="stylesheet" href="home.css?v=24">
 <link rel="stylesheet" href="light.css?v=9">
 </head>
 <body>
@@ -123,27 +123,38 @@
 
 <section class="wrap" data-scene="app" aria-labelledby="apps">
   <div class="head reveal"><h2 id="apps" data-i18n="now">Woran ich gerade arbeite.</h2></div>
+  <div class="apps">
   <article class="glass appcase spot reveal">
+    <div class="meta"><img src="pasapas/icon.png" alt=""><div><h3>Pas à pas</h3><span>iPhone · iPad · Mac</span></div></div>
+    <div class="seq" data-frames="48" data-src="pasapas/seq/" data-i18n-label="reel" role="img" aria-label="Drei iPhones mit Pas à pas"><canvas></canvas></div>
     <div>
-      <div class="meta"><img src="pasapas/icon.png" alt=""><div><h3>Pas à pas</h3><span>iPhone · iPad · Mac</span></div></div>
       <p data-i18n="app1"></p>
       <p data-i18n="app2"></p>
       <div class="links"><a class="glass pill" href="pasapas/" data-i18n="more">Mehr zur App</a><a class="glass pill" href="pasapas/datenschutz.html" data-i18n="privacy">Datenschutz</a></div>
     </div>
-    <div class="seq" data-frames="48" data-i18n-label="reel" role="img" aria-label="Drei iPhones mit Pas à pas"><canvas></canvas></div>
   </article>
+  <article class="glass appcase spot reveal">
+    <div class="meta"><img src="siebensachen/icon.png" alt=""><div><h3>Siebensachen</h3><span>iPhone · iPad</span></div></div>
+    <div class="seq" data-frames="48" data-src="siebensachen/seq/" data-i18n-label="reel7" role="img" aria-label="Drei iPhones mit Siebensachen"><canvas></canvas></div>
+    <div>
+      <p data-i18n="sieben1"></p>
+      <p data-i18n="sieben2"></p>
+      <div class="links"><a class="glass pill" href="siebensachen/" data-i18n="more">Mehr zur App</a><a class="glass pill" href="siebensachen/datenschutz.html" data-i18n="privacy">Datenschutz</a></div>
+    </div>
+  </article>
+  </div>
 </section>
 
 <section class="wrap" data-scene="contact">
   <div class="glass cta spot reveal">
     <h2 data-i18n="write">Schreib mir.</h2>
-    <p data-i18n="writeSub">Zur App, zu Motion Design oder einfach so.</p>
+    <p data-i18n="writeSub">Zu den Apps, zu Motion Design oder einfach so.</p>
     <a class="mail" data-u="mail">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M4 7l8 6 8-6"/></svg>
       <span class="addr">mail (at) micheldahms (punkt) de</span>
     </a>
   </div>
-  <footer>© Michel Dahms · <a href="pasapas/">Pas à pas</a> · <a href="datenschutz.html" data-i18n="privacy">Datenschutz</a>
+  <footer>© Michel Dahms · <a href="pasapas/">Pas à pas</a> · <a href="siebensachen/">Siebensachen</a> · <a href="datenschutz.html" data-i18n="privacy">Datenschutz</a>
     <span class="langs" role="group" aria-label="Sprache · Language · Langue"><button type="button" data-setlang="de">DE</button><button type="button" data-setlang="en">EN</button><button type="button" data-setlang="fr">FR</button></span></footer>
 </section>
 </main>
@@ -286,14 +297,13 @@ window.applyLang && applyLang();
     requestAnimationFrame(frame);
   }
 
-  // Pas à pas: a rendered move, scrubbed by scrolling (Apple style): the phones rise and fan out as the section comes up
-  const seq = document.querySelector('.seq');
-  if (seq) {
+  // the apps: a rendered move each, scrubbed by scrolling (Apple style): the phones rise and fan out as the section comes up
+  document.querySelectorAll('.seq').forEach(seq => {
     // desktop: frames follow the scroll; phones and touch screens: the same transparent frames play once when they come into view
     const touch = matchMedia('(max-width: 760px), (pointer: coarse)').matches;
     const N = +seq.dataset.frames, cv = seq.querySelector('canvas'), g = cv.getContext('2d'), img = [];
     let want = still ? N - 1 : 0, shown = -1, loaded = false, ready = 0, seen = false, played = false;
-    const src = n => `pasapas/seq/f${String(n).padStart(2, '0')}.webp`;
+    const src = n => `${seq.dataset.src}f${String(n).padStart(2, '0')}.webp`;
     const draw = () => {
       let k = -1; for (let n = 0; n < N; n++) if (img[n] && img[n].naturalWidth && (k < 0 || Math.abs(n - want) < Math.abs(k - want))) k = n;   // the nearest one that is here
       const im = img[k]; if (!im || shown === k) return;
@@ -322,13 +332,13 @@ window.applyLang && applyLang();
     // in the pinned flight (scenes.js) everything is always "in view": there the pictures are fetched two scenes ahead
     const due = () => !(window.scenes && scenes.on) || !scenes.off('skills') || !scenes.off('app') || scenes.reel() > .5 || touch && !scenes.off('showreel');
     let inView = false; const get = () => { if (inView && due()) { load(); onScroll(); } };
-    new IntersectionObserver(e => { inView = e[0].isIntersecting; get(); }, {rootMargin: '800px 0px'}).observe(seq);
+    new IntersectionObserver(e => { inView = e[0].isIntersecting; get(); }, {rootMargin: '800px'}).observe(seq);
     if (!loaded) addEventListener('scroll', get, {passive: true});
     if (touch && !still) new IntersectionObserver((e, o) => { if (!e[0].isIntersecting) return; o.disconnect();
       const come = () => { if (window.scenes && scenes.came('app') < .7) return; removeEventListener('scroll', come); seen = true; play(); };
       addEventListener('scroll', come, {passive: true}); come(); }, {threshold: .6}).observe(seq);
     else addEventListener('scroll', () => requestAnimationFrame(onScroll), {passive: true});
-  }
+  });
 
   // tool band: duplicate the chips so it loops seamlessly
   // repeat the chips until one copy more than fills the band, then slide by exactly one copy: it never runs out
